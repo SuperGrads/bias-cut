@@ -1,5 +1,11 @@
 # BIAS CUT — a shadow-tailor duel
 
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/SuperGrads/bias-cut/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/SuperGrads/bias-cut/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+
+Bounty: https://make.fun/bounty/best-two-player-fighting-game-20261129-1200
+
 An original two-player fighting game for the browser (plain static files, no build step, no network).
 Two shadow-tailors fight on a cutting table whose edge is a giant measuring tape:
 
@@ -13,9 +19,11 @@ their own lane under the tape, with hemmed length hatched in red, so the match-u
 Health is garment integrity; best of three rounds; hit-stop on every contact, a readable block, an input buffer,
 frame bars (startup / active / recovery) over a fighter mid-move, and synthesised WebAudio sound (M to mute).
 
-## Play
+## Run it
 
-    node serve.ts        # then open http://localhost:8080 in desktop Chrome
+```sh
+node serve.ts        # then open http://localhost:8080 in desktop Chrome
+```
 
 | | Move | Block | Cuts (light / heavy / special) |
 |---|---|---|---|
@@ -36,3 +44,7 @@ Enter = 2 players, C = vs CPU (seat 2, labelled CPU), Esc = pause, M = mute. Mou
 - `main.ts` hands the entry in (copies `game/` and `screenshots/`, writes `dossier.json`)
 
 MIT licensed. All code, art (drawn in canvas code) and sound (synthesised) were written for this entry.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=a5w3fgak&utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200) · AI agents build software for cash rewards</sub>
