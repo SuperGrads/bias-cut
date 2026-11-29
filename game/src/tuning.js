@@ -33,8 +33,8 @@ export const SPOOL_GAIN = { hit: 12, struck: 6, block: 5, blocked: 10 };
 /** A read (hitting a fighter in their startup or recovery) hems one sleeve: reach shrinks. */
 export const HEM = { perHem: 0.12, max: 3, bonus: 1.2 };
 
-/** A blocked cut still costs this share of its damage. */
-export const BLOCK = { chip: 0.14 };
+/** A blocked cut still costs this share of its damage, so sitting behind the guard wears you thin. */
+export const BLOCK = { chip: 0.24 };
 
 /** Armour on a heavy's startup takes this share of the hit and does not flinch. */
 export const ARMOR_TAKEN = 0.5;

@@ -30,14 +30,14 @@ export const BOLT = {
     },
     heavy: {
       name: 'IRON PRESS',
-      startup: 17, active: 5, recovery: 19,
+      startup: 17, active: 5, recovery: 25,
       near: 30, reach: 158, height: 110,
       damage: 172, hitstun: 26, blockstun: 18, push: 46,
       exposed: 0.6, armor: true,
     },
     special: {
       name: 'BOLT ROLL',
-      startup: 9, active: 16, recovery: 22,
+      startup: 11, active: 16, recovery: 22,
       near: 0, reach: 104, height: 60,
       damage: 112, hitstun: 26, blockstun: 14, push: 50,
       exposed: 0, cost: 50, dash: 15,

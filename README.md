@@ -42,6 +42,10 @@ Enter = 2 players, C = vs CPU (seat 2, labelled CPU), Esc = pause, M = mute. Mou
 - `game/src/world.js` — one deterministic tick; `cpu.js`, `input.js`, `audio.js`, `shots.js`
 - `?shot=clash|title|hem|win&seed=1` stages the screenshot scenes; `node tools/shoot.mjs` + `tools/to-jpeg.py` retake them
 - `main.ts` hands the entry in (copies `game/` and `screenshots/`, writes `dossier.json`)
+- `node tools/balance.mjs` plays CPU-against-CPU matches and reports win rates; `node tools/proxies.mjs` pits spamming and turtling players against the CPU
+
+The CPU reacts a few frames late, plays from each fighter's own frame data, guards after a blocked cut, and
+starts reading you if you repeat one move.
 
 MIT licensed. All code, art (drawn in canvas code) and sound (synthesised) were written for this entry.
 
