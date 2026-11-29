@@ -72,13 +72,17 @@ export function mix(hex, target, amount) {
   return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The fighter's palette, flashed white on a hit or ice-blue on a block. */
+/**
+ * The fighter's palette, flashed white on a hit or ice-blue on a block. A block only tints the
+ * outfit's shadows and keeps the main colour, so the blocker still reads as themselves.
+ */
 export function flashPalette(fighter) {
   const colors = fighter.kit.colors;
   if (fighter.flash <= 0) return colors;
-  const target = fighter.state === 'blockstun' || fighter.state === 'block' ? '#bfe9ff' : '#ffffff';
-  const amount = fighter.state === 'blockstun' ? 0.2 : 0.45;
+  const blocking = fighter.state === 'blockstun' || fighter.state === 'block';
+  const target = blocking ? '#bfe9ff' : '#ffffff';
+  const amount = blocking ? 0.3 : 0.45;
   const out = {};
-  for (const key of Object.keys(colors)) out[key] = mix(colors[key], target, amount);
+  for (const key of Object.keys(colors)) out[key] = blocking && key === 'main' ? colors[key] : mix(colors[key], target, amount);
   return out;
 }

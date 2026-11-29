@@ -20,7 +20,7 @@ frame bars (startup / active / recovery) over a fighter mid-move, and synthesise
 | | Move | Block | Cuts (light / heavy / special) |
 |---|---|---|---|
 | P1 SLIVER | A / D | S | F / G / H |
-| P2 BOLT | ← / → | ↓ | 1 / 2 / 3 (numpad) or , . / or K L ; |
+| P2 BOLT | ← / → | ↓ | 1 / 2 / 3 (top row or numpad), or , . / , or K L ; |
 
 Enter = 2 players, C = vs CPU (seat 2, labelled CPU), Esc = pause, M = mute. Mouse works on every menu.
 

@@ -2,12 +2,10 @@
 // hit-stop counter. stepWorld advances it one 1/60 s tick from two intents and reports what
 // happened, so the live loop, the CPU and the screenshot scenes all play the same rules.
 import { ROSTER } from './fighters/roster.js';
-import { applyPush, clampX, createFighter, currentMove, stepFighter } from './fighters/fighter.js';
-import { liveReach } from './moves/frames.js';
+import { applyPush, clampX, createFighter, stepFighter } from './fighters/fighter.js';
 import { resolveHits } from './hit/resolve.js';
 import { createEffects, spawnForEvents, spawnWhiff, stepEffects } from './hit/effects.js';
 import { createMatch, fightersLive, resetMatch, stepMatch } from './round/match.js';
-import { GROUND } from './tuning.js';
 
 const IDLE_INTENT = { dir: 0, block: false, attack: null };
 
@@ -65,7 +63,7 @@ export function stepWorld(world, intents) {
     for (const [f, r] of [[a, ra], [b, rb]]) {
       if (r === 'whiff') {
         out.whiffs.push(f.slot);
-        spawnWhiff(world.effects, f, f.x + f.facing * liveReach(f, currentMove(f)), GROUND - currentMove(f).height - 44);
+        spawnWhiff(world.effects, f);
       }
     }
     for (const f of world.fighters) if (f.trail > f.hp) f.trail = Math.max(f.hp, f.trail - 6);

@@ -11,8 +11,9 @@ const BUTTONS = {
     { id: 'title', text: 'TITLE', key: 'T', x: 660, y: 400, w: 240, h: 74 },
   ],
   matchEnd: [
-    { id: 'rematch', text: 'REMATCH', key: 'ENTER', x: 370, y: 560, w: 300, h: 92 },
-    { id: 'title', text: 'TITLE', key: 'T', x: 700, y: 560, w: 210, h: 92 },
+    // Low on the table, so the verdict dummy and the fallen tailor stay in view.
+    { id: 'rematch', text: 'REMATCH', key: 'ENTER', x: 370, y: 614, w: 300, h: 92 },
+    { id: 'title', text: 'TITLE', key: 'T', x: 700, y: 614, w: 210, h: 92 },
   ],
 };
 

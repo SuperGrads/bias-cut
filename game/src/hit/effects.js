@@ -1,7 +1,7 @@
 // What a contact leaves in the air: thread sparks that fly from the impact, the block's shield
 // flash, impact rings, damage pops and big stamps (BLOCK, HEMMED!, ARMOUR). Pure data that ages one
 // frame per step, so a replay of the same inputs paints the same frame.
-import { POP_FRAMES } from '../tuning.js';
+import { GROUND, POP_FRAMES } from '../tuning.js';
 
 export function createEffects() {
   return { items: [], seq: 0 };
@@ -67,9 +67,13 @@ export function spawnForEvents(effects, events, fighters) {
   }
 }
 
-/** A whiff gets a small "WHIFF" puff where the cut ran out, so the punish window reads. */
-export function spawnWhiff(effects, fighter, x, y) {
-  add(effects, { kind: 'stamp', x, y, text: 'WHIFF', color: fighter.kit.colors.accent, life: 34, size: 40 });
+/**
+ * A whiff gets a "WHIFF" stamp in the open space behind the fighter who missed, clear of both
+ * frame bars and the impact sparks, so the punish window reads.
+ */
+export function spawnWhiff(effects, fighter) {
+  const x = Math.min(1200, Math.max(80, fighter.x - fighter.facing * 130));
+  add(effects, { kind: 'stamp', x, y: GROUND - 150, text: 'WHIFF', color: fighter.kit.colors.accent, life: 34, size: 48 });
 }
 
 export function stepEffects(effects) {

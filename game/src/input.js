@@ -5,7 +5,10 @@ export const BINDINGS = [
   { left: ['KeyA'], right: ['KeyD'], block: ['KeyS'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'] },
   {
     left: ['ArrowLeft'], right: ['ArrowRight'], block: ['ArrowDown'],
-    light: ['Numpad1', 'Comma', 'KeyK'], heavy: ['Numpad2', 'Period', 'KeyL'], special: ['Numpad3', 'Slash', 'Semicolon'],
+    // Both rows of 1 2 3 work, so the on-screen hint holds on a laptop with no numpad.
+    light: ['Numpad1', 'Digit1', 'Comma', 'KeyK'],
+    heavy: ['Numpad2', 'Digit2', 'Period', 'KeyL'],
+    special: ['Numpad3', 'Digit3', 'Slash', 'Semicolon'],
   },
 ];
 

@@ -64,6 +64,9 @@ export function drawTitle(ctx, world) {
   label(ctx, 'THE LONG CUTTER', 260, 680, 26, '#e9dcae');
   label(ctx, 'BOLT', 1010, 642, 64, b.kit.colors.main);
   label(ctx, 'THE HEAVY PRESSER', 1010, 680, 26, '#e9dcae');
+  // A dark card keeps the control hints clear of the tape's numbers.
+  ctx.fillStyle = INK;
+  ctx.fillRect(432, 582, 416, 108);
   label(ctx, 'P1  A D · S BLOCK · F G H', 640, 624, 32, '#ffffff');
   label(ctx, 'P2  ← → · ↓ BLOCK · 1 2 3', 640, 668, 32, '#ffffff');
 }
