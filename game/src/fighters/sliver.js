@@ -1,0 +1,46 @@
+// SLIVER, the long cutter: a tall, thin shadow-tailor in a teal tailcoat who fights at the tip of a
+// pair of giant shears. Long reach on everything, but the long cuts leave the arm hanging out to be
+// hemmed. Frame data is in 60ths of a second; reach and near are pixels in front of her centre.
+
+export const SLIVER = {
+  id: 'sliver',
+  name: 'SLIVER',
+  epithet: 'THE LONG CUTTER',
+  garment: 1000,
+  halfWidth: 32,
+  height: 262,
+  crown: 322,
+  walk: 3.9,
+  backWalk: 3.3,
+  colors: {
+    main: '#2fd6c3',
+    dark: '#0c4f55',
+    deep: '#06292d',
+    skin: '#e9d8c8',
+    metal: '#f5c84c',
+    accent: '#fff4d6',
+  },
+  moves: {
+    light: {
+      name: 'PIN FLICK',
+      startup: 5, active: 3, recovery: 11,
+      near: 24, reach: 158, height: 168,
+      damage: 52, hitstun: 16, blockstun: 11, push: 22,
+      exposed: 0.55,
+    },
+    heavy: {
+      name: 'SHEAR LUNGE',
+      startup: 13, active: 4, recovery: 27,
+      near: 50, reach: 272, height: 150,
+      damage: 124, hitstun: 24, blockstun: 16, push: 40,
+      exposed: 0.8, dash: 8,
+    },
+    special: {
+      name: 'TAPE LASH',
+      startup: 16, active: 5, recovery: 31,
+      near: 110, reach: 418, height: 120,
+      damage: 92, hitstun: 30, blockstun: 14, push: 10,
+      exposed: 0.45, cost: 50, pull: 110,
+    },
+  },
+};

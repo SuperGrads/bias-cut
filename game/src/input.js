@@ -1,0 +1,59 @@
+// Keyboard for both seats on one board, plus mouse clicks for the menus. Keys held give walking and
+// blocking; attack keys are edge-triggered presses queued until the next simulation step reads them.
+
+export const BINDINGS = [
+  { left: ['KeyA'], right: ['KeyD'], block: ['KeyS'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'] },
+  {
+    left: ['ArrowLeft'], right: ['ArrowRight'], block: ['ArrowDown'],
+    light: ['Numpad1', 'Comma', 'KeyK'], heavy: ['Numpad2', 'Period', 'KeyL'], special: ['Numpad3', 'Slash', 'Semicolon'],
+  },
+];
+
+const ACTIONS = ['light', 'heavy', 'special'];
+
+export function createInput(target) {
+  const held = new Set();
+  const presses = [[], []];
+  const menu = [];
+  const clicks = [];
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Slash') e.preventDefault();
+    if (!e.repeat) {
+      for (let seat = 0; seat < 2; seat += 1) {
+        for (const action of ACTIONS) if (BINDINGS[seat][action].includes(e.code)) presses[seat].push(action);
+      }
+      menu.push(e.code);
+    }
+    held.add(e.code);
+  });
+  window.addEventListener('keyup', (e) => held.delete(e.code));
+  window.addEventListener('blur', () => held.clear());
+  target.addEventListener('pointerdown', (e) => {
+    clicks.push({ clientX: e.clientX, clientY: e.clientY });
+  });
+
+  function down(codes) {
+    return codes.some((c) => held.has(c));
+  }
+
+  return {
+    /** The intent for one seat this step; consumes at most one queued attack press. */
+    intent(seat) {
+      const b = BINDINGS[seat];
+      const dir = (down(b.right) ? 1 : 0) - (down(b.left) ? 1 : 0);
+      return { dir, block: down(b.block), attack: presses[seat].shift() ?? null };
+    },
+    /** Menu keys pressed since the last call. */
+    takeMenuKeys() {
+      return menu.splice(0, menu.length);
+    },
+    takeClicks() {
+      return clicks.splice(0, clicks.length);
+    },
+    clearPresses() {
+      presses[0].length = 0;
+      presses[1].length = 0;
+    },
+  };
+}
