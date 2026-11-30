@@ -2,13 +2,14 @@
 // test the mouse uses. One table, so what is drawn is exactly what can be clicked.
 
 const BUTTONS = {
+  // Under the cut card, which fills the middle of both screens.
   title: [
-    { id: 'versus', text: '2 PLAYERS', key: 'ENTER', x: 340, y: 446, w: 280, h: 74 },
-    { id: 'cpu', text: 'VS CPU', key: 'C', x: 660, y: 446, w: 280, h: 74 },
+    { id: 'versus', text: '2 PLAYERS', key: 'ENTER', x: 340, y: 614, w: 280, h: 66 },
+    { id: 'cpu', text: 'VS CPU', key: 'C', x: 660, y: 614, w: 280, h: 66 },
   ],
   paused: [
-    { id: 'resume', text: 'RESUME', key: 'ESC', x: 380, y: 400, w: 240, h: 74 },
-    { id: 'title', text: 'TITLE', key: 'T', x: 660, y: 400, w: 240, h: 74 },
+    { id: 'resume', text: 'RESUME', key: 'ESC', x: 380, y: 622, w: 240, h: 68 },
+    { id: 'title', text: 'TITLE', key: 'T', x: 660, y: 622, w: 240, h: 68 },
   ],
   matchEnd: [
     // Low on the table, so the verdict dummy and the fallen tailor stay in view.

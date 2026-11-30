@@ -1,15 +1,16 @@
 // The screenshot scenes behind ?shot=clash|title|hem|win. Each sets up a round mid-match and then
 // plays the real rules forward with scripted presses until the moment it wants (a blocked lunge
-// in hit-stop, a whiff punished into a hem), so the frame is the game itself and always the same.
+// held in its tack, a whiff punished into a hem, a last cut that wins the match), so the frame is
+// the game itself and always the same.
 import { stepWorld, restartWorld } from './world.js';
-import { PHASE_FIGHT, PHASE_MATCH_END } from './round/match.js';
+import { PHASE_FIGHT } from './round/match.js';
 import { SCREEN_MATCH_END, SCREEN_PLAY, SCREEN_TITLE } from './render/renderer.js';
 import { currentPhase } from './fighters/fighter.js';
 import { PHASE_RECOVERY } from './moves/frames.js';
 
 const IDLE = { dir: 0, block: false, attack: null };
 const OPTS = { cpu: false, muted: false, hints: true };
-const LIMIT = 240;
+const LIMIT = 420;
 
 function midRound(world, setup) {
   restartWorld(world);
@@ -43,7 +44,7 @@ function playUntil(world, script, done, after) {
 function clash(world) {
   midRound(world, {
     round: 2, wins: [1, 0], clock: 41,
-    fighters: [{ x: 452, hp: 0.62, spool: 64, hems: 1 }, { x: 716, hp: 0.71, spool: 38, hems: 0 }],
+    fighters: [{ x: 478, hp: 0.62, spool: 64, hems: 1 }, { x: 742, hp: 0.71, spool: 38, hems: 0 }],
   });
   playUntil(world, (frame) => [
     frame === 6 ? { ...IDLE, attack: 'heavy' } : IDLE,
@@ -54,7 +55,7 @@ function clash(world) {
 function hem(world) {
   midRound(world, {
     round: 3, wins: [1, 1], clock: 23,
-    fighters: [{ x: 420, hp: 0.48, spool: 20, hems: 0 }, { x: 790, hp: 0.4, spool: 70, hems: 0 }],
+    fighters: [{ x: 460, hp: 0.48, spool: 20, hems: 0 }, { x: 830, hp: 0.4, spool: 70, hems: 0 }],
   });
   let punished = false;
   playUntil(world, (frame, w) => {
@@ -65,13 +66,14 @@ function hem(world) {
   }, (out) => out.contacts.some((e) => e.type === 'hem'), 4);
 }
 
+/** The deciding round: one jab splits the last seam, and the match runs on to its verdict. */
 function win(world) {
   midRound(world, {
-    round: 3, wins: [1, 2], clock: 12,
-    fighters: [{ x: 430, hp: 0, spool: 0, hems: 2 }, { x: 850, hp: 0.64, spool: 0, hems: 1 }],
+    round: 3, wins: [1, 1], clock: 12,
+    fighters: [{ x: 540, hp: 0.04, spool: 0, hems: 2 }, { x: 660, hp: 0.64, spool: 0, hems: 1 }],
   });
-  world.match.phase = PHASE_MATCH_END;
-  world.match.matchWinner = 1;
+  playUntil(world, (frame) => [IDLE, frame === 4 ? { ...IDLE, attack: 'light' } : IDLE],
+    (out) => out.flow !== null && out.flow.type === 'matchEnd', 0);
 }
 
 export function stageShot(name, world) {

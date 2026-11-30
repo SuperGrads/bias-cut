@@ -26,9 +26,11 @@ function settle(contact) {
   const { attacker, defender, move, x } = contact;
   attacker.hitDone = true;
   const y = GROUND - move.height;
-  const base = { x, y, attacker: attacker.slot, defender: defender.slot, move: move.name };
   const defMove = currentMove(defender);
   const defPhase = currentPhase(defender);
+  // The cut the victim had out, so the screen can say whose reach was caught and by how much.
+  const victimMove = defender.state === 'attack' && defMove !== null ? defMove.name : null;
+  const base = { x, y, attacker: attacker.slot, defender: defender.slot, move: move.name, victimMove };
 
   if (defender.state === 'block' || defender.state === 'blockstun') {
     const damage = Math.max(1, Math.round(move.damage * BLOCK.chip));

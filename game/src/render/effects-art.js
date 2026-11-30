@@ -1,6 +1,7 @@
-// Paints the effects the hit code spawns: thread streaks, white impact flashes, rings, the block's
-// hexagon shield, a scissor snip for a hem, damage numbers and stamps. During hit-stop it also
-// draws speed lines around the impact so the freeze reads in a still frame.
+// Paints the effects the hit code spawns: the spiked spark burst, thread streaks, the block's
+// hexagon shield, damage numbers and stamps. Every shape is edged in ink so it lands clearly on
+// the pale stage.
+import { INK } from './shapes.js';
 import { label } from './type.js';
 
 function hexagon(ctx, x, y, r) {
@@ -15,105 +16,76 @@ function hexagon(ctx, x, y, r) {
   ctx.closePath();
 }
 
-function snip(ctx, x, y, k, color) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 7;
-  const open = 0.6 * (1 - k);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.rotate(side * open);
+/** A spiked star with long and short points, outlined, with a white heart. */
+function burst(ctx, x, y, r, color) {
+  const points = 11;
+  const star = (outer, inner) => {
     ctx.beginPath();
-    ctx.moveTo(-50, 0);
-    ctx.lineTo(60, 0);
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
+    for (let i = 0; i < points * 2; i += 1) {
+      const a = (i * Math.PI) / points + 0.25;
+      const long = i % 4 === 0 ? 1 : 0.76;
+      const d = i % 2 === 0 ? outer * long : inner;
+      if (i === 0) ctx.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+      else ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    ctx.closePath();
+  };
+  star(r, r * 0.42);
+  ctx.lineJoin = 'miter';
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fill();
+  star(r * 0.55, r * 0.24);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
 }
 
-export function drawEffects(ctx, effects) {
+function thread(ctx, p) {
+  ctx.beginPath();
+  ctx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3);
+  ctx.quadraticCurveTo(p.x - p.vx * 1.5 + p.vy, p.y - p.vy * 1.5 - p.vx, p.x, p.y);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
+
+/** Draw the effects whose kind passes `wanted`, so text can sit above everything else. */
+export function drawEffects(ctx, effects, wanted) {
   for (const p of effects.items) {
+    if (!wanted(p.kind)) continue;
     const k = p.age / p.life;
     const fade = 1 - k;
     ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, fade * 1.4));
-    if (p.kind === 'thread') {
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3);
-      ctx.quadraticCurveTo(p.x - p.vx * 1.5 + p.vy, p.y - p.vy * 1.5 - p.vx, p.x, p.y);
-      ctx.stroke();
-    } else if (p.kind === 'flash') {
-      const r = p.size * (0.5 + k * 0.8);
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.35, 'rgba(255,250,210,0.9)');
-      g.addColorStop(1, 'rgba(255,250,210,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fill();
-      // A star of cut lines.
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 5;
-      for (let i = 0; i < 8; i += 1) {
-        const a = (i * Math.PI) / 4 + 0.2;
-        ctx.beginPath();
-        ctx.moveTo(p.x + Math.cos(a) * r * 0.3, p.y + Math.sin(a) * r * 0.3);
-        ctx.lineTo(p.x + Math.cos(a) * r * (i % 2 ? 0.8 : 1.15), p.y + Math.sin(a) * r * (i % 2 ? 0.8 : 1.15));
-        ctx.stroke();
-      }
-    } else if (p.kind === 'ring') {
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 8 * fade + 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * (0.4 + k), 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (p.kind === 'shield') {
+    ctx.globalAlpha = Math.max(0, Math.min(1, fade * 2));
+    if (p.kind === 'thread') thread(ctx, p);
+    else if (p.kind === 'burst') burst(ctx, p.x, p.y, p.size * (0.85 + k * 0.45), p.color);
+    else if (p.kind === 'shield') {
       const r = 62 + k * 18;
-      ctx.fillStyle = 'rgba(160,220,255,0.16)';
+      ctx.fillStyle = 'rgba(111,208,255,0.3)';
       hexagon(ctx, p.x - p.dir * 26, p.y, r);
       ctx.fill();
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.lineWidth = 8;
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = 7;
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5;
-      hexagon(ctx, p.x - p.dir * 26, p.y, r * 0.7);
+      ctx.lineWidth = 3;
+      hexagon(ctx, p.x - p.dir * 26, p.y, r * 0.72);
       ctx.stroke();
-    } else if (p.kind === 'snip') {
-      snip(ctx, p.x, p.y, Math.min(1, k * 3), p.color);
-    } else if (p.kind === 'pop') {
-      label(ctx, p.text, p.x, p.y, p.size, p.color);
-    } else if (p.kind === 'stamp') {
+    } else if (p.kind === 'pop') label(ctx, p.text, p.x, p.y, p.size, p.color, { outline: p.size * 0.22 });
+    else if (p.kind === 'stamp') {
       const s = k < 0.12 ? 1.35 - k * 3 : 1;
-      label(ctx, p.text, p.x, p.y, p.size * s, p.color, { outline: p.size * 0.16 });
-      if (p.sub) label(ctx, p.sub, p.x, p.y + p.size * 0.55, p.size * 0.42, '#ffffff');
+      label(ctx, p.text, p.x, p.y, p.size * s, p.color, { outline: p.size * 0.18 });
+      if (p.sub) label(ctx, p.sub, p.x, p.y + p.size * 0.65, p.size * 0.56, '#ffffff', { outline: 10 });
     }
     ctx.restore();
   }
-}
-
-/** Radial speed lines around the last contact while the fight is frozen in hit-stop. */
-export function drawHitstop(ctx, world) {
-  if (world.hitstop <= 0 || world.lastContact === null) return;
-  const c = world.lastContact;
-  const k = world.hitstop / Math.max(1, world.stopFrom);
-  ctx.save();
-  ctx.globalAlpha = 0.5 * k + 0.2;
-  ctx.strokeStyle = c.type === 'block' ? '#bfe9ff' : '#fff6c8';
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 18; i += 1) {
-    const a = (i / 18) * Math.PI * 2 + 0.13;
-    const r0 = 110 + (i % 3) * 16;
-    ctx.beginPath();
-    ctx.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0);
-    ctx.lineTo(c.x + Math.cos(a) * (r0 + 70), c.y + Math.sin(a) * (r0 + 70));
-    ctx.stroke();
-  }
-  ctx.restore();
 }

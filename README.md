@@ -13,11 +13,19 @@ Two shadow-tailors fight on a cutting table whose edge is a giant measuring tape
 - **BOLT, the heavy presser** — short, broad, rust waistcoat, steam iron. Fast Thimble Jab, Iron Press with one-hit steam armour, Bolt Roll charge.
 
 **The hook — hemming.** Hit a fighter during their startup or recovery (a read) and you *hem* their sleeve:
-every one of their moves loses 12% reach (up to three hems a round). Each fighter's live reach is drawn in
-their own lane under the tape, with hemmed length hatched in red, so the match-up you are learning is on screen.
+every one of their moves loses 12% reach (up to three hems a round).
 
-Health is garment integrity; best of three rounds; hit-stop on every contact, a readable block, an input buffer,
-frame bars (startup / active / recovery) over a fighter mid-move, and synthesised WebAudio sound (M to mute).
+**The match-up is on screen.**
+
+- **Cut card** (title and pause): all six cuts with reach, recovery and what to know about reading each; on pause it
+  shows reach as it stands after hems.
+- **Cut tickets** (in the fight): under each name, the cut that is out, its reach in tape units, its recovery in ticks
+  and a startup / active / recovery strip. A hemmed reach reads 27 → 24; a blocker sees how many ticks they are free first.
+- **Reach lanes** under the measuring tape, measured from each fighter's feet, hemmed length hatched in red.
+- **The tack** (hit-stop): every contact freezes under a TACKED ribbon with one stitch per frozen tick.
+
+Health is garment integrity; best of three rounds; a readable block, an input buffer and synthesised WebAudio
+sound (M to mute).
 
 ## Run it
 
@@ -35,10 +43,11 @@ Enter = 2 players, C = vs CPU (seat 2, labelled CPU), Esc = pause, M = mute. Mou
 ## Layout
 
 - `game/src/fighters/` — each fighter's kit (frame data, reach) and the fighter state machine
-- `game/src/moves/frames.js` — phases, reach and hem arithmetic
+- `game/src/moves/` — `frames.js` (phases, reach and hem arithmetic), `tape-measure.js` (the figures the screen prints)
 - `game/src/hit/` — contact resolution (block, armour, read, hem, KO) and hit effects
 - `game/src/round/match.js` — rounds, clock, verdict
-- `game/src/render/` — stage, fighter art, HUD, screens, effects; `game/src/ui/buttons.js` — menu buttons
+- `game/src/render/` — stage, fighter art, HUD, cut tickets, reach ruler, tack hold, cut card, screens, effects;
+  `game/src/ui/buttons.js` — menu buttons
 - `game/src/world.js` — one deterministic tick; `cpu.js`, `input.js`, `audio.js`, `shots.js`
 - `?shot=clash|title|hem|win&seed=1` stages the screenshot scenes; `node tools/shoot.mjs` + `tools/to-jpeg.py` retake them
 - `main.ts` hands the entry in (copies `game/` and `screenshots/`, writes `dossier.json`)

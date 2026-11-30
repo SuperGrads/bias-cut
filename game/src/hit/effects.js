@@ -1,7 +1,12 @@
-// What a contact leaves in the air: thread sparks that fly from the impact, the block's shield
-// flash, impact rings, damage pops and big stamps (BLOCK, HEMMED!, ARMOUR). Pure data that ages one
-// frame per step, so a replay of the same inputs paints the same frame.
-import { GROUND, POP_FRAMES } from '../tuning.js';
+// What a contact leaves in the air: a hard-edged spark burst on the point of impact, thread sparks
+// that fly from it, the block's shield flash, damage pops and big stamps (BLOCK, HEMMED!, STEAM
+// ARMOUR). Pure data that ages one frame per step, so a replay of the same inputs paints the same
+// frame.
+import { GROUND, HEM, POP_FRAMES } from '../tuning.js';
+import { toTape } from '../moves/tape-measure.js';
+
+/** Where the HEMMED! stamp hangs: centre stage, under the tack ribbon. */
+const HEM_STAMP_Y = 270;
 
 export function createEffects() {
   return { items: [], seq: 0 };
@@ -35,45 +40,60 @@ function threadBurst(effects, x, y, dir, colors, count, power) {
   }
 }
 
+/** "REACH 27 → 24": the cut that was caught, before and after this hem. */
+function hemLine(e, defender) {
+  const moves = Object.values(defender.kit.moves);
+  const caught = moves.find((m) => m.name === e.victimMove) ?? defender.kit.moves.heavy;
+  const reachAt = (hems) => toTape(Math.round(caught.reach * (1 - HEM.perHem * hems)));
+  return `REACH ${reachAt(e.hems - 1)} → ${reachAt(e.hems)}`;
+}
+
 /** React to the contact events of one step. */
 export function spawnForEvents(effects, events, fighters) {
+  // A landed cut answers the whiff before it: take the old WHIFF stamps off the stage.
+  if (events.length > 0) effects.items = effects.items.filter((p) => p.text !== 'WHIFF');
   for (const e of events) {
     const attacker = fighters[e.attacker];
     const defender = fighters[e.defender];
     const dir = attacker.facing;
+    // Damage figures float on the attacker's side of the impact, clear of the sparks and the face.
+    let pop = { x: e.x - dir * 124, y: e.y - 62 };
     if (e.type === 'block') {
-      add(effects, { kind: 'shield', x: e.x, y: e.y, color: '#bfe9ff', life: 20, dir });
-      threadBurst(effects, e.x, e.y, -dir, ['#e8f7ff', '#8fd3ff', attacker.kit.colors.metal], 9, 7);
-      add(effects, { kind: 'stamp', x: e.x, y: e.y - 92, text: 'BLOCK', color: '#9fe0ff', life: 34, size: 54 });
+      add(effects, { kind: 'shield', x: e.x, y: e.y, color: '#1b86d8', life: 20, dir });
+      threadBurst(effects, e.x, e.y, -dir, ['#1b86d8', '#6fd0ff', attacker.kit.colors.metal], 9, 7);
+      add(effects, { kind: 'stamp', x: e.x, y: e.y - 96, text: 'BLOCK', color: '#6fd0ff', life: 34, size: 66 });
+      pop = { x: e.x - dir * 104, y: e.y + 100 };
     } else if (e.type === 'armor') {
-      add(effects, { kind: 'ring', x: e.x, y: e.y, color: '#ffd27a', life: 18, size: 70 });
-      threadBurst(effects, e.x, e.y, -dir, ['#fff1c4', '#ffb347'], 10, 8);
-      add(effects, { kind: 'stamp', x: e.x, y: e.y - 92, text: 'STEAM ARMOUR', color: '#ffd27a', life: 40, size: 44 });
+      // The figure drops below the impact, out of the long stamp's way.
+      pop = { x: pop.x, y: Math.min(e.y + 92, GROUND - 20) };
+      add(effects, { kind: 'burst', x: e.x, y: e.y, color: '#ffb347', life: 16, size: 76 });
+      threadBurst(effects, e.x, e.y, -dir, ['#ffd27a', '#ff8a1f'], 10, 8);
+      add(effects, { kind: 'stamp', x: e.x, y: e.y - 96, text: 'STEAM ARMOUR', color: '#ffd27a', life: 40, size: 48 });
     } else {
       const strong = e.type !== 'hit';
-      add(effects, { kind: 'flash', x: e.x, y: e.y, color: '#ffffff', life: strong ? 12 : 8, size: strong ? 120 : 80 });
-      add(effects, { kind: 'ring', x: e.x, y: e.y, color: attacker.kit.colors.main, life: 18, size: strong ? 110 : 76 });
-      threadBurst(effects, e.x, e.y, dir, [attacker.kit.colors.main, attacker.kit.colors.accent, defender.kit.colors.main, '#ffffff'], strong ? 22 : 14, strong ? 12 : 9);
+      add(effects, { kind: 'burst', x: e.x, y: e.y, color: '#ffd21f', life: strong ? 16 : 12, size: strong ? 104 : 74 });
+      threadBurst(effects, e.x, e.y, dir, [attacker.kit.colors.main, '#ffd21f', defender.kit.colors.main], strong ? 12 : 9, strong ? 13 : 9);
       if (e.type === 'hem') {
-        add(effects, { kind: 'stamp', x: (attacker.x + defender.x) / 2, y: 212, text: 'HEMMED!', sub: `${defender.kit.name} REACH −${e.hems * 12}%`, color: '#ff4f6d', life: 70, size: 92 });
-        add(effects, { kind: 'snip', x: e.x, y: e.y, color: '#ff4f6d', life: 30 });
+        // On a high contact the figure would sit under HEMMED!, so it drops below instead.
+        if (e.y < 480) pop = { x: pop.x, y: e.y + 92 };
+        add(effects,{ kind: 'stamp', x: 640, y: HEM_STAMP_Y, text: 'HEMMED!', sub: hemLine(e, defender), color: '#ff3d63', life: 70, size: 86 });
       } else if (e.type === 'counter') {
-        add(effects, { kind: 'stamp', x: e.x, y: e.y - 100, text: 'READ!', color: '#ffcf4a', life: 40, size: 56 });
+        add(effects, { kind: 'stamp', x: e.x, y: e.y - 108, text: 'READ!', color: '#ffcf4a', life: 40, size: 60 });
       } else if (e.type === 'ko') {
-        add(effects, { kind: 'flash', x: e.x, y: e.y, color: '#ffffff', life: 24, size: 260 });
+        add(effects, { kind: 'burst', x: e.x, y: e.y, color: '#ffffff', life: 24, size: 170 });
       }
     }
-    add(effects, { kind: 'pop', x: e.x + dir * 20, y: e.y - 30, text: `-${e.damage}`, color: e.type === 'block' ? '#bfe9ff' : '#fff27a', life: POP_FRAMES, size: e.type === 'block' ? 34 : 46 });
+    add(effects, { kind: 'pop', x: pop.x, y: pop.y, text: `-${e.damage}`, color: e.type === 'block' ? '#bfe9ff' : '#fff27a', life: POP_FRAMES, size: e.type === 'block' ? 46 : 58 });
   }
 }
 
 /**
- * A whiff gets a "WHIFF" stamp in the open space behind the fighter who missed, clear of both
- * frame bars and the impact sparks, so the punish window reads.
+ * A whiff gets a "WHIFF" stamp in the open space behind the fighter who missed, so the punish
+ * window reads.
  */
 export function spawnWhiff(effects, fighter) {
   const x = Math.min(1200, Math.max(80, fighter.x - fighter.facing * 130));
-  add(effects, { kind: 'stamp', x, y: GROUND - 150, text: 'WHIFF', color: fighter.kit.colors.accent, life: 34, size: 48 });
+  add(effects, { kind: 'stamp', x, y: GROUND - 150, text: 'WHIFF', color: '#ffffff', life: 26, size: 54 });
 }
 
 export function stepEffects(effects) {

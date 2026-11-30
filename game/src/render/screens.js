@@ -1,11 +1,14 @@
-// The painted screens around the fight: the BIAS CUT title with both tailors posed, the round
-// banners (ROUND n, CUT!, SEAM SPLIT!), the pause card, and the verdict screen where the winner's
-// colours go on the dressmaker's dummy, with the score and a huge REMATCH.
+// The painted screens around the fight: the BIAS CUT title with both tailors posed over the cut
+// card, the round banners (ROUND n, CUT!, SEAM SPLIT!), the pause screen with the card at its live
+// reach, and the verdict screen where the winner's colours go on the dressmaker's dummy, with the
+// score, the loser's hemmed reach and a huge REMATCH.
 import { GROUND, VIEW } from '../tuning.js';
 import { PHASE_FIGHT, PHASE_INTRO, PHASE_ROUND_END } from '../round/match.js';
+import { fullTapeReach, tapeReach } from '../moves/tape-measure.js';
 import { buttonsFor } from '../ui/buttons.js';
 import { drawBackdrop, drawTable } from './stage.js';
 import { drawFighter } from './fighter-art.js';
+import { drawCutCard } from './cut-card.js';
 import { INK, oval, poly } from './shapes.js';
 import { label } from './type.js';
 
@@ -53,22 +56,21 @@ export function drawTitle(ctx, world) {
   drawBackdrop(ctx);
   drawTable(ctx);
   const [s, b] = world.fighters;
-  drawFighter(ctx, poser(s, 250, 1, 'idle'), 1.3);
-  drawFighter(ctx, poser(b, 1010, -1, 'win'), 1.4);
-  slicedTitle(ctx, 'BIAS CUT', 640, 196, 176);
-  label(ctx, 'SHADOW-TAILORS DUEL', 640, 268, 46, '#ffe066');
-  label(ctx, 'LAND A READ · HEM THEIR REACH', 640, 322, 40, '#ffffff');
-  label(ctx, '2 PLAYERS · ONE KEYBOARD · OR VS CPU', 640, 410, 30, '#c9bfe6');
-  drawButtons(ctx, 'title');
-  label(ctx, 'SLIVER', 260, 642, 64, s.kit.colors.main);
-  label(ctx, 'THE LONG CUTTER', 260, 680, 26, '#e9dcae');
-  label(ctx, 'BOLT', 1010, 642, 64, b.kit.colors.main);
-  label(ctx, 'THE HEAVY PRESSER', 1010, 680, 26, '#e9dcae');
-  // A dark card keeps the control hints clear of the tape's numbers.
+  drawFighter(ctx, poser(s, 150, 1, 'idle'), 0.56, 204);
+  drawFighter(ctx, poser(b, 1130, -1, 'win'), 0.66, 204);
+  slicedTitle(ctx, 'BIAS CUT', 640, 172, 176);
+  label(ctx, 'SLIVER', 150, 262, 54, s.kit.colors.bright, { outline: 12 });
+  label(ctx, 'BOLT', 1130, 262, 54, b.kit.colors.bright, { outline: 12 });
   ctx.fillStyle = INK;
-  ctx.fillRect(432, 582, 416, 108);
-  label(ctx, 'P1  A D · S BLOCK · F G H', 640, 624, 32, '#ffffff');
-  label(ctx, 'P2  ← → · ↓ BLOCK · 1 2 3', 640, 668, 32, '#ffffff');
+  ctx.fillRect(268, 198, 744, 70);
+  label(ctx, 'HIT A WINDUP OR RECOVERY = HEM', 640, 248, 46, '#ffe066', { outline: 0 });
+  // The match-up on one card: each cut's reach, recovery and what to know about reading it.
+  drawCutCard(ctx, world.fighters, 278);
+  drawButtons(ctx, 'title');
+  const keys = { align: 'left', outline: 7 };
+  label(ctx, 'A D MOVE · S BLOCK', 24, 672, 28, '#ffffff', keys);
+  label(ctx, '← → MOVE · ↓ BLOCK', 1188, 672, 28, '#ffffff', { ...keys, align: 'right' });
+  label(ctx, 'A HEM CUTS THEIR REACH 12% · UP TO 3 A ROUND', 640, 714, 24, '#ffffff', { outline: 7 });
 }
 
 export function drawRoundBanner(ctx, world) {
@@ -88,14 +90,16 @@ export function drawRoundBanner(ctx, world) {
     const headline = m.reason === 'SEAM SPLIT' ? 'SEAM SPLIT!' : 'TIME!';
     label(ctx, headline, 640, 340, 110, '#ff4f6d');
     const sub = w < 0 ? 'DRAWN ROUND' : `${world.fighters[w].kit.name} TAKES ROUND ${m.round}`;
-    label(ctx, sub, 640, 404, 52, w < 0 ? '#ffffff' : world.fighters[w].kit.colors.main);
+    label(ctx, sub, 640, 404, 52, w < 0 ? '#ffffff' : world.fighters[w].kit.colors.bright);
   }
 }
 
-export function drawPaused(ctx) {
-  ctx.fillStyle = 'rgba(11,10,18,0.7)';
+export function drawPaused(ctx, world) {
+  ctx.fillStyle = 'rgba(11,10,18,0.8)';
   ctx.fillRect(0, 0, VIEW.w, VIEW.h);
-  label(ctx, 'PAUSED', 640, 330, 130, '#ffffff');
+  label(ctx, 'PAUSED', 640, 160, 130, '#ffffff');
+  label(ctx, 'CUT CARD · REACH AS IT STANDS THIS ROUND', 640, 244, 40, '#ffe066');
+  drawCutCard(ctx, world.fighters, 278);
   drawButtons(ctx, 'paused');
 }
 
@@ -126,12 +130,24 @@ export function drawMatchEnd(ctx, world) {
   drawFighter(ctx, poser(left, left === winner ? 250 : 420, 1, left === winner ? 'win' : 'ko'), 1.15);
   drawFighter(ctx, poser(right, right === winner ? 1030 : 860, -1, right === winner ? 'win' : 'ko'), 1.15);
   verdictDummy(ctx, 640, GROUND - 130, winner.kit);
-  ctx.fillStyle = 'rgba(11,10,18,0.55)';
-  ctx.fillRect(0, 0, VIEW.w, 196);
-  label(ctx, `${winner.kit.name} WINS`, 640, 128, 128, winner.kit.colors.main, { outline: 14 });
+  ctx.fillStyle = 'rgba(11,10,18,0.84)';
+  ctx.fillRect(0, 0, VIEW.w, 252);
+  label(ctx, `${winner.kit.name} WINS`, 640, 128, 128, winner.kit.colors.bright, { outline: 14 });
   const wins = world.match.wins;
   const pct = Math.ceil((winner.hp / winner.kit.garment) * 100);
-  label(ctx, `ROUNDS ${wins[w]}–${wins[1 - w]}  ·  GARMENT LEFT ${pct}%`, 640, 180, 38, '#ffe066');
-  label(ctx, `VERDICT: ${winner.kit.epithet}`, 640, 236, 34, '#ffffff');
+  label(ctx, `ROUNDS ${wins[w]}–${wins[1 - w]}  ·  GARMENT LEFT ${pct}%`, 640, 184, 40, '#ffe066');
+  label(ctx, `VERDICT: ${winner.kit.epithet}`, 640, 234, 34, '#ffffff');
+  if (loser.hems > 0) hemTally(ctx, loser, loser === left ? 250 : 1030);
   drawButtons(ctx, 'matchEnd');
+}
+
+/** Over the fallen tailor: how far their long cut had been hemmed when the seam split. */
+function hemTally(ctx, loser, x) {
+  const heavy = loser.kit.moves.heavy;
+  ctx.fillStyle = '#17131f';
+  ctx.fillRect(x - 200, 306, 400, 122);
+  ctx.fillStyle = '#e0183f';
+  ctx.fillRect(x - 200, 306, 400, 10);
+  label(ctx, `HEMMED ×${loser.hems}`, x, 364, 46, '#ff6d86', { outline: 0 });
+  label(ctx, `${heavy.name} ${fullTapeReach(heavy)} → ${tapeReach(loser, heavy)}`, x, 412, 40, '#ffffff', { outline: 0 });
 }

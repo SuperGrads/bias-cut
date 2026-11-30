@@ -12,17 +12,21 @@ export const SLIVER = {
   crown: 322,
   walk: 3.9,
   backWalk: 3.3,
+  // `main` paints her on the pale stage; `bright` letters her name and cuts on the dark HUD slips.
   colors: {
-    main: '#2fd6c3',
-    dark: '#0c4f55',
-    deep: '#06292d',
-    skin: '#e9d8c8',
-    metal: '#f5c84c',
+    main: '#0aa894',
+    bright: '#3fe8d2',
+    dark: '#0a4a50',
+    deep: '#052428',
+    skin: '#e9c9ae',
+    metal: '#f0b92a',
     accent: '#fff4d6',
   },
+  // `note` is the cut card's one thing to know about reading each cut.
   moves: {
     light: {
       name: 'PIN FLICK',
+      note: 'QUICK POKE',
       startup: 5, active: 3, recovery: 11,
       near: 24, reach: 158, height: 168,
       damage: 52, hitstun: 16, blockstun: 11, push: 34,
@@ -30,6 +34,7 @@ export const SLIVER = {
     },
     heavy: {
       name: 'SHEAR LUNGE',
+      note: 'PUNISH ITS WHIFF',
       startup: 11, active: 4, recovery: 27,
       near: 50, reach: 272, height: 150,
       damage: 126, hitstun: 24, blockstun: 16, push: 48,
@@ -37,6 +42,7 @@ export const SLIVER = {
     },
     special: {
       name: 'TAPE LASH',
+      note: 'DRAGS THEM IN',
       startup: 16, active: 5, recovery: 31,
       near: 110, reach: 418, height: 120,
       damage: 96, hitstun: 30, blockstun: 14, push: 10,

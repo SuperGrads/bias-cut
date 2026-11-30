@@ -1,5 +1,6 @@
 // The fight's heads-up: garment (health) bars with a damage trail, names with a CPU tag, round
-// pips, the pincushion clock, thread-spool meters, hem counts, control hints and the speaker icon.
+// pips, the pincushion clock, thread-spool meters, hem counts, the speaker icon, and control hints
+// through the first round.
 import { ROUNDS_TO_WIN, VIEW } from '../tuning.js';
 import { INK } from './shapes.js';
 import { label } from './type.js';
@@ -38,10 +39,10 @@ function nameplate(ctx, f, isCpu) {
   const x = f.slot === 0 ? BAR.inset : VIEW.w - BAR.inset;
   const align = f.slot === 0 ? 'left' : 'right';
   const tag = isCpu ? 'CPU' : `P${f.slot + 1}`;
-  label(ctx, `${tag}  ${f.kit.name}`, x, BAR.y + BAR.h + 44, 42, f.kit.colors.main, { align });
+  label(ctx, `${tag}  ${f.kit.name}`, x, BAR.y + BAR.h + 44, 42, f.kit.colors.bright, { align, outline: 8 });
   if (f.hems > 0) {
-    const hx = f.slot === 0 ? x + 250 : x - 250;
-    label(ctx, `HEMMED ×${f.hems}`, hx, BAR.y + BAR.h + 42, 32, '#ff4f6d', { align });
+    const hx = f.slot === 0 ? x + 232 : x - 232;
+    label(ctx, `HEMMED ×${f.hems}`, hx, BAR.y + BAR.h + 42, 30, '#ff4f6d', { align, outline: 7 });
   }
 }
 
@@ -63,7 +64,7 @@ function spoolMeter(ctx, f) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(x + w / 2 - 1, y - 3, 2, h + 6);
   const tx = f.slot === 0 ? x + w + 12 : x - 12;
-  label(ctx, ready ? `${f.kit.moves.special.name} READY` : 'SPOOL', tx, y + 16, 24, ready ? '#ffe066' : '#a99bd6', { align: f.slot === 0 ? 'left' : 'right' });
+  label(ctx, ready ? `${f.kit.moves.special.name} READY` : 'SPOOL', tx, y + 16, 22, ready ? '#ffe066' : '#d5c9ff', { align: f.slot === 0 ? 'left' : 'right', outline: 6 });
 }
 
 function roundPips(ctx, match) {
@@ -146,11 +147,15 @@ export function drawHud(ctx, world, opts) {
   }
   roundPips(ctx, world.match);
   clock(ctx, world.match);
-  if (opts.hints) {
-    const y = VIEW.h - 16;
-    label(ctx, 'A D MOVE   S BLOCK   F G H CUT', 40, y, 24, '#e9dcae', { align: 'left', alpha: 0.85 });
-    if (!opts.cpu) label(ctx, '← → MOVE   ↓ BLOCK   1 2 3 CUT', VIEW.w - 96, y, 24, '#e9dcae', { align: 'right', alpha: 0.85 });
+  const foot = VIEW.h - 4;
+  // The keys stay up for the opening round; after that the table is left to the reach lanes.
+  if (opts.hints && world.match.round === 1) {
+    label(ctx, 'A D MOVE · S BLOCK · F G H CUT', 24, foot, 22, '#ffffff', { align: 'left', outline: 6 });
+    if (!opts.cpu) label(ctx, '← → MOVE · ↓ BLOCK · 1 2 3 CUT', VIEW.w - 96, foot, 22, '#ffffff', { align: 'right', outline: 6 });
   }
-  label(ctx, `BIAS CUT · ROUND ${world.match.round}`, 640, VIEW.h - 14, 30, '#ffffff', { alpha: 0.9 });
+  // The shop's name is lettered across the window, giving way to the HEMMED! stamp.
+  if (!world.effects.items.some((p) => p.text === 'HEMMED!')) {
+    label(ctx, `BIAS CUT · ROUND ${world.match.round}`, 640, 212, 36, '#17131f', { outline: 7, stroke: '#fff7e0' });
+  }
   drawSpeaker(ctx, opts.muted);
 }

@@ -73,16 +73,17 @@ export function mix(hex, target, amount) {
 }
 
 /**
- * The fighter's palette, flashed white on a hit or ice-blue on a block. A block only tints the
- * outfit's shadows and keeps the main colour, so the blocker still reads as themselves.
+ * The fighter's palette, flushed pin-red on a hit (white would wash out against the pale stage) or
+ * ice-blue on a block. Either way only the skin, shadows and trim are tinted: the main colour
+ * stays, so a struck or guarding tailor still reads as themselves.
  */
 export function flashPalette(fighter) {
   const colors = fighter.kit.colors;
   if (fighter.flash <= 0) return colors;
   const blocking = fighter.state === 'blockstun' || fighter.state === 'block';
-  const target = blocking ? '#bfe9ff' : '#ffffff';
-  const amount = blocking ? 0.3 : 0.45;
+  const target = blocking ? '#bfe9ff' : '#ff2f55';
+  const amount = blocking ? 0.3 : 0.4;
   const out = {};
-  for (const key of Object.keys(colors)) out[key] = blocking && key === 'main' ? colors[key] : mix(colors[key], target, amount);
+  for (const key of Object.keys(colors)) out[key] = key === 'main' ? colors[key] : mix(colors[key], target, amount);
   return out;
 }
