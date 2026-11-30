@@ -17,12 +17,14 @@ every one of their moves loses 12% reach (up to three hems a round).
 
 **The match-up is on screen.**
 
-- **Cut card** (title and pause): all six cuts with reach, recovery and what to know about reading each; on pause it
-  shows reach as it stands after hems.
-- **Cut tickets** (in the fight): under each name, the cut that is out, its reach in tape units, its recovery in ticks
-  and a startup / active / recovery strip. A hemmed reach reads 27 → 24; a blocker sees how many ticks they are free first.
-- **Reach lanes** under the measuring tape, measured from each fighter's feet, hemmed length hatched in red.
-- **The tack** (hit-stop): every contact freezes under a TACKED ribbon with one stitch per frozen tick.
+- **Move list** (title and pause): all six cuts with reach and recovery as bars; on pause it shows reach as it stands
+  after hems.
+- **Move plates** (in the fight): under each name, the cut that is out, its recovery in ticks and a startup / active /
+  recovery strip. A blocker sees how many ticks they are free first; a hemmed fighter sees the cut that was caught.
+- **Reach lanes** under the measuring tape, measured from each fighter's feet, in tape units; a hemmed reach reads
+  struck through (27 → 24) with the lost length hatched in red.
+- **Hit-stop** (the tack): every contact freezes under a HIT-STOP ribbon with one stitch per frozen tick.
+- **Duel camera**: it closes in as the fighters close in.
 
 Health is garment integrity; best of three rounds; a readable block, an input buffer and synthesised WebAudio
 sound (M to mute).
@@ -44,12 +46,12 @@ Enter = 2 players, C = vs CPU (seat 2, labelled CPU), Esc = pause, M = mute. Mou
 
 - `game/src/fighters/` — each fighter's kit (frame data, reach) and the fighter state machine
 - `game/src/moves/` — `frames.js` (phases, reach and hem arithmetic), `tape-measure.js` (the figures the screen prints)
-- `game/src/hit/` — contact resolution (block, armour, read, hem, KO) and hit effects
+- `game/src/hit/` — `hitbox.js` (overlap, block, armour, read, hem, KO) and `effects.js` (sparks, stamps)
 - `game/src/round/match.js` — rounds, clock, verdict
-- `game/src/render/` — stage, fighter art, HUD, cut tickets, reach ruler, tack hold, cut card, screens, effects;
-  `game/src/ui/buttons.js` — menu buttons
-- `game/src/world.js` — one deterministic tick; `cpu.js`, `input.js`, `audio.js`, `shots.js`
-- `?shot=clash|title|hem|win&seed=1` stages the screenshot scenes; `node tools/shoot.mjs` + `tools/to-jpeg.py` retake them
+- `game/src/render/` — camera, stage, fighter art, HUD, move plates, reach lanes, hit-stop ribbon, move list, screens,
+  effects; `game/src/ui/buttons.js` — menu buttons
+- `game/src/world.js` — one deterministic tick; `ai/cpu-opponent.js`, `input/controls.js`, `audio/sound.js`, `shots.js`
+- `?shot=hit|block|title|win&seed=1` stages the screenshot scenes; `node tools/shoot.mjs` + `tools/to-jpeg.py` retake them
 - `main.ts` hands the entry in (copies `game/` and `screenshots/`, writes `dossier.json`)
 - `node tools/balance.mjs` plays CPU-against-CPU matches and reports win rates; `node tools/proxies.mjs` pits spamming and turtling players against the CPU
 

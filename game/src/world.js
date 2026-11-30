@@ -1,16 +1,18 @@
 // The whole duel as one deterministic state: two fighters, the round flow, the effects and the
 // hit-stop counter. stepWorld advances it one 1/60 s tick from two intents and reports what
 // happened, so the live loop, the CPU and the screenshot scenes all play the same rules.
-import { ROSTER } from './fighters/roster.js';
+import { SLIVER } from './fighters/sliver.js';
+import { BOLT } from './fighters/bolt.js';
 import { applyPush, clampX, createFighter, stepFighter } from './fighters/fighter.js';
-import { resolveHits } from './hit/resolve.js';
+import { resolveHits } from './hit/hitbox.js';
 import { createEffects, spawnForEvents, spawnWhiff, stepEffects } from './hit/effects.js';
 import { createMatch, fightersLive, resetMatch, stepMatch } from './round/match.js';
 
 const IDLE_INTENT = { dir: 0, block: false, attack: null };
 
 export function createWorld() {
-  const fighters = ROSTER.map((kit, slot) => createFighter(kit, slot));
+  // Seat 0 plays SLIVER, seat 1 plays BOLT.
+  const fighters = [SLIVER, BOLT].map((kit, slot) => createFighter(kit, slot));
   const world = { fighters, match: createMatch(), effects: createEffects(), hitstop: 0, stopFrom: 0, frame: 0, lastContact: null };
   resetMatch(world.match, fighters);
   return world;

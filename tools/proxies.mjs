@@ -4,7 +4,7 @@
 //
 //   node tools/proxies.mjs [matches] [first-seed]
 import { runBench } from './balance.mjs';
-import { createCpu, CPU_SKILL } from '../game/src/cpu.js';
+import { createCpu, CPU_SKILL } from '../game/src/ai/cpu-opponent.js';
 import { createRandom } from '../game/src/random.js';
 import { liveReach } from '../game/src/moves/frames.js';
 

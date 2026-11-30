@@ -16,7 +16,7 @@ export function drawFighter(ctx, f, scale = 1, floor = GROUND) {
   const pal = flashPalette(f);
   ctx.save();
   ctx.translate(f.x, floor);
-  ctx.fillStyle = 'rgba(30,18,10,0.3)';
+  ctx.fillStyle = 'rgba(15,8,25,0.4)';
   ctx.beginPath();
   ctx.ellipse(0, 2, f.kit.halfWidth + 26, 10, 0, 0, Math.PI * 2);
   ctx.fill();

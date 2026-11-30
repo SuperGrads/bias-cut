@@ -3,7 +3,7 @@
 //
 //   node tools/balance.mjs [matches] [first-seed]
 import { createWorld, stepWorld } from '../game/src/world.js';
-import { createCpu } from '../game/src/cpu.js';
+import { createCpu } from '../game/src/ai/cpu-opponent.js';
 import { createRandom } from '../game/src/random.js';
 
 const MATCH_LIMIT = 60 * 600;

@@ -1,6 +1,6 @@
 // Paints the effects the hit code spawns: the spiked spark burst, thread streaks, the block's
 // hexagon shield, damage numbers and stamps. Every shape is edged in ink so it lands clearly on
-// the pale stage.
+// any part of the stage.
 import { INK } from './shapes.js';
 import { label } from './type.js';
 
@@ -55,10 +55,15 @@ function thread(ctx, p) {
   ctx.stroke();
 }
 
-/** Draw the effects whose kind passes `wanted`, so text can sit above everything else. */
-export function drawEffects(ctx, effects, wanted) {
-  for (const p of effects.items) {
-    if (!wanted(p.kind)) continue;
+/**
+ * Draw the effects whose kind passes `wanted`, so text can sit above everything else. With a
+ * `place` function the items are drawn in screen space: their world point is mapped through it,
+ * unless the item already holds a screen position.
+ */
+export function drawEffects(ctx, effects, wanted, place = null) {
+  for (const item of effects.items) {
+    if (!wanted(item.kind)) continue;
+    const p = place === null || item.screen ? item : { ...item, ...place(item.x, item.y) };
     const k = p.age / p.life;
     const fade = 1 - k;
     ctx.save();
@@ -66,9 +71,9 @@ export function drawEffects(ctx, effects, wanted) {
     if (p.kind === 'thread') thread(ctx, p);
     else if (p.kind === 'burst') burst(ctx, p.x, p.y, p.size * (0.85 + k * 0.45), p.color);
     else if (p.kind === 'shield') {
-      const r = 62 + k * 18;
+      const r = 46 + k * 14;
       ctx.fillStyle = 'rgba(111,208,255,0.3)';
-      hexagon(ctx, p.x - p.dir * 26, p.y, r);
+      hexagon(ctx, p.x - p.dir * 34, p.y, r);
       ctx.fill();
       ctx.lineWidth = 14;
       ctx.strokeStyle = INK;
@@ -78,7 +83,7 @@ export function drawEffects(ctx, effects, wanted) {
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3;
-      hexagon(ctx, p.x - p.dir * 26, p.y, r * 0.72);
+      hexagon(ctx, p.x - p.dir * 34, p.y, r * 0.72);
       ctx.stroke();
     } else if (p.kind === 'pop') label(ctx, p.text, p.x, p.y, p.size, p.color, { outline: p.size * 0.22 });
     else if (p.kind === 'stamp') {

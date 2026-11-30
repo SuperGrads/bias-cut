@@ -1,5 +1,5 @@
 // BOLT drawn in code: a round rust waistcoat on short thick legs, flat cap and moustache, a bolt of
-// violet cloth strapped to his back and a black steam iron. The roll special curls him into the
+// gold cloth strapped to his back and a black steam iron. The roll special curls him into the
 // cloth bolt; the iron press glows with steam while its armour is up.
 import { liveReach } from '../moves/frames.js';
 import { INK, jointed, oval, poly } from './shapes.js';
@@ -40,9 +40,9 @@ function clothBolt(ctx, x, y, angle, len, pal) {
   ctx.translate(x, y);
   ctx.rotate(angle);
   poly(ctx, [[-17, -len / 2], [17, -len / 2], [17, len / 2], [-17, len / 2]], pal.accent);
-  ctx.fillStyle = 'rgba(40,10,70,0.35)';
+  ctx.fillStyle = 'rgba(120,52,0,0.35)';
   for (let i = -len / 2 + 10; i < len / 2; i += 18) ctx.fillRect(-17, i, 34, 6);
-  oval(ctx, 0, -len / 2, 17, 6, '#d9c4ff', 2);
+  oval(ctx, 0, -len / 2, 17, 6, '#ffe7a8', 2);
   ctx.restore();
 }
 
@@ -52,7 +52,7 @@ function rolling(ctx, f, pal) {
   ctx.save();
   ctx.translate(0, -58);
   ctx.rotate(spin);
-  ctx.strokeStyle = 'rgba(40,10,70,0.5)';
+  ctx.strokeStyle = 'rgba(120,52,0,0.55)';
   ctx.lineWidth = 8;
   for (let r = 14; r < 56; r += 14) {
     ctx.beginPath();

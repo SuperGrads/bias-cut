@@ -1,6 +1,6 @@
-// The screenshot scenes behind ?shot=clash|title|hem|win. Each sets up a round mid-match and then
-// plays the real rules forward with scripted presses until the moment it wants (a blocked lunge
-// held in its tack, a whiff punished into a hem, a last cut that wins the match), so the frame is
+// The screenshot scenes behind ?shot=hit|block|title|win. Each sets up a round mid-match and then
+// plays the real rules forward with scripted presses until the moment it wants (a recovery punished
+// into a hem, an iron press stopped on the guard, a last cut that wins the match), so the frame is
 // the game itself and always the same.
 import { stepWorld, restartWorld } from './world.js';
 import { PHASE_FIGHT } from './round/match.js';
@@ -41,29 +41,31 @@ function playUntil(world, script, done, after) {
   }
 }
 
-function clash(world) {
-  midRound(world, {
-    round: 2, wins: [1, 0], clock: 41,
-    fighters: [{ x: 478, hp: 0.62, spool: 64, hems: 1 }, { x: 742, hp: 0.71, spool: 38, hems: 0 }],
-  });
-  playUntil(world, (frame) => [
-    frame === 6 ? { ...IDLE, attack: 'heavy' } : IDLE,
-    { ...IDLE, block: true },
-  ], (out) => out.contacts.some((e) => e.type === 'block'), 2);
-}
-
-function hem(world) {
+/** BOLT's iron press falls short; SLIVER lunges into its recovery and hems him. */
+function hit(world) {
   midRound(world, {
     round: 3, wins: [1, 1], clock: 23,
-    fighters: [{ x: 460, hp: 0.48, spool: 20, hems: 0 }, { x: 830, hp: 0.4, spool: 70, hems: 0 }],
+    fighters: [{ x: 500, hp: 0.58, spool: 64, hems: 1 }, { x: 790, hp: 0.47, spool: 70, hems: 0 }],
   });
   let punished = false;
   playUntil(world, (frame, w) => {
-    const sliver = w.fighters[0];
-    const punish = !punished && currentPhase(sliver) === PHASE_RECOVERY;
+    const bolt = w.fighters[1];
+    const punish = !punished && currentPhase(bolt) === PHASE_RECOVERY;
     if (punish) punished = true;
-    return [frame === 4 ? { ...IDLE, attack: 'heavy' } : IDLE, punish ? { ...IDLE, attack: 'special' } : IDLE];
+    return [punish ? { ...IDLE, attack: 'heavy' } : IDLE, frame === 4 ? { ...IDLE, attack: 'heavy' } : IDLE];
   }, (out) => out.contacts.some((e) => e.type === 'hem'), 4);
+}
+
+/** BOLT presses into SLIVER's raised shears. */
+function block(world) {
+  midRound(world, {
+    round: 2, wins: [1, 0], clock: 41,
+    fighters: [{ x: 540, hp: 0.62, spool: 38, hems: 1 }, { x: 724, hp: 0.71, spool: 64, hems: 0 }],
+  });
+  playUntil(world, (frame) => [
+    { ...IDLE, block: true },
+    frame === 6 ? { ...IDLE, attack: 'heavy' } : IDLE,
+  ], (out) => out.contacts.some((e) => e.type === 'block'), 2);
 }
 
 /** The deciding round: one jab splits the last seam, and the match runs on to its verdict. */
@@ -77,8 +79,8 @@ function win(world) {
 }
 
 export function stageShot(name, world) {
-  if (name === 'clash') clash(world);
-  else if (name === 'hem') hem(world);
+  if (name === 'hit') hit(world);
+  else if (name === 'block') block(world);
   else if (name === 'win') {
     win(world);
     return { screen: SCREEN_MATCH_END, opts: OPTS };

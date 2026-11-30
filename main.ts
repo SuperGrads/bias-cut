@@ -1,7 +1,7 @@
 // Hand-in for BIAS CUT, a two-player shadow-tailor fighting game (Node 22, standard library only).
 // The game is game/: plain static files (index.html and its ES modules under game/src/, every
 // fighter, stage and sound drawn or synthesised in code, no library, no network request).
-// This program copies game/ and the four screenshots (1-clash, 2-title, 3-hem, 4-winner, retaken
+// This program copies game/ and the four screenshots (1-hit, 2-block, 3-moves, 4-winner, retaken
 // with tools/shoot.mjs from the ?shot= scenes) to the output folder and writes dossier.json with
 // the vendored make.fun library. It only copies files that are already committed, so two runs
 // write the same bytes.

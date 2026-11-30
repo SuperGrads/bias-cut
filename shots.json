@@ -1,6 +1,6 @@
 [
-  { "name": "1-clash.jpg", "query": "?shot=clash&seed=1" },
-  { "name": "2-title.jpg", "query": "?shot=title&seed=1" },
-  { "name": "3-hem.jpg", "query": "?shot=hem&seed=1" },
+  { "name": "1-hit.jpg", "query": "?shot=hit&seed=1" },
+  { "name": "2-block.jpg", "query": "?shot=block&seed=1" },
+  { "name": "3-moves.jpg", "query": "?shot=title&seed=1" },
   { "name": "4-winner.jpg", "query": "?shot=win&seed=1" }
 ]

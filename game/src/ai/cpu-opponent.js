@@ -2,9 +2,9 @@
 // data, so it can wear either coat: it keeps the distance its reach wants, guards when it sees a
 // cut coming, punishes whiffs and blocked heavies, and follows up on a stagger. What the other
 // tailor is doing reaches it a few frames late, as it would a person. Seeded, so repeatable.
-import { currentMove, hurtSpan, isFree } from './fighters/fighter.js';
-import { liveReach, moveTotal } from './moves/frames.js';
-import { STAGE } from './tuning.js';
+import { currentMove, hurtSpan, isFree } from '../fighters/fighter.js';
+import { liveReach, moveTotal } from '../moves/frames.js';
+import { STAGE } from '../tuning.js';
 
 /**
  * reaction: frames before a new cut is noticed. guard: chance to block a cut it saw coming.

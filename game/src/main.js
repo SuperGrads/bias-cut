@@ -1,17 +1,17 @@
 // Boot and the one loop. Input is read every frame, the duel advances in fixed 1/60 s steps, and
 // the renderer paints the screen that is up: title, play, paused or the match verdict.
 //
-// ?seed=N fixes the CPU's choices. ?shot=clash|title|hem|win stages that scene with the real
+// ?seed=N fixes the CPU's choices. ?shot=hit|block|title|win stages that scene with the real
 // rules instead of running the loop, paints it and sets window.__shotReady for a screenshot.
+import { createWorld, restartWorld, stepWorld } from './world.js';
+import { createInput } from './input/controls.js';
+import { createCpu } from './ai/cpu-opponent.js';
+import { createAudio } from './audio/sound.js';
+import { createRenderer, SCREEN_MATCH_END, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render/renderer.js';
+import { buttonAt, onSpeaker } from './ui/buttons.js';
+import { stageShot } from './shots.js';
 import { STEP } from './tuning.js';
 import { createRandom } from './random.js';
-import { createWorld, restartWorld, stepWorld } from './world.js';
-import { createInput } from './input.js';
-import { createCpu } from './cpu.js';
-import { createAudio } from './audio.js';
-import { buttonAt, onSpeaker } from './ui/buttons.js';
-import { createRenderer, SCREEN_MATCH_END, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render/renderer.js';
-import { stageShot } from './shots.js';
 
 const MAX_FRAME = 0.25;
 

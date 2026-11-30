@@ -5,8 +5,8 @@
 import { GROUND, HEM, POP_FRAMES } from '../tuning.js';
 import { toTape } from '../moves/tape-measure.js';
 
-/** Where the HEMMED! stamp hangs: centre stage, under the tack ribbon. */
-const HEM_STAMP_Y = 270;
+/** Where the big stamps hang on screen: centred, between the heads, under the hit-stop ribbon. */
+const HEM_STAMP_Y = 280;
 
 export function createEffects() {
   return { items: [], seq: 0 };
@@ -61,7 +61,7 @@ export function spawnForEvents(effects, events, fighters) {
     if (e.type === 'block') {
       add(effects, { kind: 'shield', x: e.x, y: e.y, color: '#1b86d8', life: 20, dir });
       threadBurst(effects, e.x, e.y, -dir, ['#1b86d8', '#6fd0ff', attacker.kit.colors.metal], 9, 7);
-      add(effects, { kind: 'stamp', x: e.x, y: e.y - 96, text: 'BLOCK', color: '#6fd0ff', life: 34, size: 66 });
+      add(effects, { kind: 'stamp', screen: true, x: 640, y: HEM_STAMP_Y + 6, text: 'BLOCK', color: '#6fd0ff', life: 34, size: 80 });
       pop = { x: e.x - dir * 104, y: e.y + 100 };
     } else if (e.type === 'armor') {
       // The figure drops below the impact, out of the long stamp's way.
@@ -71,12 +71,13 @@ export function spawnForEvents(effects, events, fighters) {
       add(effects, { kind: 'stamp', x: e.x, y: e.y - 96, text: 'STEAM ARMOUR', color: '#ffd27a', life: 40, size: 48 });
     } else {
       const strong = e.type !== 'hit';
-      add(effects, { kind: 'burst', x: e.x, y: e.y, color: '#ffd21f', life: strong ? 16 : 12, size: strong ? 104 : 74 });
+      // The star sits a little to the attacker's side, so the struck face stays readable.
+      add(effects, { kind: 'burst', x: e.x - dir * 24, y: e.y + 10, color: '#ffd21f', life: strong ? 18 : 14, size: strong ? 94 : 72 });
       threadBurst(effects, e.x, e.y, dir, [attacker.kit.colors.main, '#ffd21f', defender.kit.colors.main], strong ? 12 : 9, strong ? 13 : 9);
       if (e.type === 'hem') {
         // On a high contact the figure would sit under HEMMED!, so it drops below instead.
         if (e.y < 480) pop = { x: pop.x, y: e.y + 92 };
-        add(effects,{ kind: 'stamp', x: 640, y: HEM_STAMP_Y, text: 'HEMMED!', sub: hemLine(e, defender), color: '#ff3d63', life: 70, size: 86 });
+        add(effects, { kind: 'stamp', screen: true, x: 640, y: HEM_STAMP_Y, text: 'HEMMED!', sub: hemLine(e, defender), color: '#ff3d63', life: 70, size: 76 });
       } else if (e.type === 'counter') {
         add(effects, { kind: 'stamp', x: e.x, y: e.y - 108, text: 'READ!', color: '#ffcf4a', life: 40, size: 60 });
       } else if (e.type === 'ko') {
