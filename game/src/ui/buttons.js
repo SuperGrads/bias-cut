@@ -4,8 +4,8 @@
 const BUTTONS = {
   // Under the move tables, between the two posed tailors.
   title: [
-    { id: 'versus', text: '2 PLAYERS', key: 'ENTER', x: 340, y: 628, w: 290, h: 62 },
-    { id: 'cpu', text: 'VS CPU', key: 'C', x: 650, y: 628, w: 290, h: 62 },
+    { id: 'versus', text: '2 PLAYERS', key: 'ENTER', x: 340, y: 637, w: 290, h: 50 },
+    { id: 'cpu', text: 'VS CPU', key: 'C', x: 650, y: 637, w: 290, h: 50 },
   ],
   paused: [
     { id: 'resume', text: 'RESUME', key: 'ESC', x: 380, y: 622, w: 240, h: 68 },

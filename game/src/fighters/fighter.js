@@ -1,8 +1,10 @@
-// One fighter's state machine: idle, walk, block, attack, hitstun, blockstun, ko and win. Each step
-// takes an intent (screen direction, block held, an attack pressed this step) and moves the fighter
-// on; attacks pressed early wait in a short buffer so they come out the first frame they can.
+// One fighter's state machine: idle, walk, block, prejump, jump, attack, hitstun, blockstun, ko and
+// win. Each step takes an intent (screen direction, block held, an action pressed this step: a cut,
+// a throw or a jump) and moves the fighter on; actions pressed early wait in a short buffer so they
+// come out the first frame they can.
 import { BUFFER_FRAMES, PUSH_EASE, STAGE } from '../tuning.js';
 import { cutSpan, movePhase, moveTotal, PHASE_ACTIVE, PHASE_STARTUP, liveReach } from '../moves/frames.js';
+import { crouch, fly, ground, isAirborne, takeOff } from './jump.js';
 
 export function createFighter(kit, slot) {
   return {
@@ -20,11 +22,16 @@ export function createFighter(kit, slot) {
     moveFrame: 0,
     hitDone: false,
     armorUsed: false,
+    airCutUsed: false,
     stun: 0,
     push: 0,
     flash: 0,
     walkPhase: 0,
     buffer: null,
+    y: 0,
+    airTick: -1,
+    drift: 0,
+    throwGuard: 0,
   };
 }
 
@@ -42,6 +49,8 @@ export function resetFighter(fighter, x) {
   fighter.push = 0;
   fighter.flash = 0;
   fighter.buffer = null;
+  fighter.throwGuard = 0;
+  ground(fighter);
   setState(fighter, 'idle');
 }
 
@@ -86,6 +95,7 @@ export function activeCut(fighter) {
 }
 
 function canStart(fighter, action) {
+  if (action === 'jump') return true;
   const move = fighter.kit.moves[action];
   return move !== undefined && (move.cost === undefined || fighter.spool >= move.cost);
 }
@@ -119,42 +129,81 @@ export function clampX(x) {
   return Math.min(STAGE.right, Math.max(STAGE.left, x));
 }
 
+/** Carry on the cut that is out. Returns 'whiff' as its active frames run out unlanded. */
+function advanceCut(fighter) {
+  const move = currentMove(fighter);
+  const before = movePhase(move, fighter.moveFrame);
+  fighter.moveFrame += 1;
+  const phase = movePhase(move, fighter.moveFrame);
+  if (phase === PHASE_ACTIVE && move.dash) fighter.x = clampX(fighter.x + fighter.facing * move.dash);
+  const whiff = before === PHASE_ACTIVE && phase !== PHASE_ACTIVE && !fighter.hitDone;
+  if (fighter.moveFrame >= moveTotal(move)) {
+    fighter.move = null;
+    setState(fighter, isAirborne(fighter) ? 'jump' : 'idle');
+  }
+  return whiff ? 'whiff' : null;
+}
+
+/** In the air: any cut button brings out the one air cut. A throw cannot start up there. */
+function airAction(fighter) {
+  if (fighter.state !== 'jump' || fighter.airCutUsed || fighter.buffer === null) return;
+  const { action } = fighter.buffer;
+  if (action === 'jump' || action === 'throw') return;
+  startMove(fighter, 'air');
+  fighter.airCutUsed = true;
+}
+
 /**
- * One step. intent: { dir: -1|0|1 on screen, block: bool, attack: 'light'|'heavy'|'special'|null }.
+ * One step. intent: { dir: -1|0|1 on screen, block: bool,
+ * attack: 'light'|'heavy'|'special'|'throw'|'jump'|null }.
  * Returns 'whiff' on the step a cut's active frames run out without landing, else null.
  */
 export function stepFighter(fighter, intent, opponent) {
-  let result = null;
   fighter.stateFrame += 1;
   if (fighter.flash > 0) fighter.flash -= 1;
+  if (fighter.throwGuard > 0) fighter.throwGuard -= 1;
   if (intent.attack) fighter.buffer = { action: intent.attack, ttl: BUFFER_FRAMES };
   else if (fighter.buffer !== null && --fighter.buffer.ttl <= 0) fighter.buffer = null;
+
+  if (isAirborne(fighter) && fly(fighter, clampX) && fighter.state === 'jump') setState(fighter, 'idle');
 
   if (fighter.state === 'ko' || fighter.state === 'win') return null;
 
   if (fighter.state === 'hitstun' || fighter.state === 'blockstun') {
     fighter.stun -= 1;
-    if (fighter.stun <= 0) setState(fighter, intent.block ? 'block' : 'idle');
-    else return null;
+    if (fighter.stun > 0) return null;
+    // Struck out of the air and recovered before landing: they only fall.
+    if (isAirborne(fighter)) setState(fighter, 'jump');
+    else setState(fighter, intent.block ? 'block' : 'idle');
   }
 
+  if (fighter.state === 'prejump') {
+    if (fighter.stateFrame < fighter.kit.jump.crouch) return null;
+    takeOff(fighter);
+    fighter.airCutUsed = false;
+    setState(fighter, 'jump');
+    return null;
+  }
+
+  if (fighter.state === 'jump') {
+    airAction(fighter);
+    return null;
+  }
+
+  let result = null;
   if (fighter.state === 'attack') {
-    const move = currentMove(fighter);
-    const before = movePhase(move, fighter.moveFrame);
-    fighter.moveFrame += 1;
-    const phase = movePhase(move, fighter.moveFrame);
-    if (phase === PHASE_ACTIVE && move.dash) fighter.x = clampX(fighter.x + fighter.facing * move.dash);
-    if (before === PHASE_ACTIVE && phase !== PHASE_ACTIVE && !fighter.hitDone) result = 'whiff';
-    if (fighter.moveFrame >= moveTotal(move)) {
-      fighter.move = null;
-      setState(fighter, 'idle');
-    } else return result;
+    result = advanceCut(fighter);
+    if (fighter.state !== 'idle') return result;
   }
 
   if (!isFree(fighter)) return result;
   fighter.facing = opponent.x >= fighter.x ? 1 : -1;
   if (fighter.buffer !== null && canStart(fighter, fighter.buffer.action)) {
-    startMove(fighter, fighter.buffer.action);
+    if (fighter.buffer.action === 'jump') {
+      fighter.buffer = null;
+      crouch(fighter, intent.dir);
+      setState(fighter, 'prejump');
+    } else startMove(fighter, fighter.buffer.action);
     return result;
   }
   if (intent.block) {

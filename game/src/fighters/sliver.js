@@ -12,6 +12,8 @@ export const SLIVER = {
   crown: 322,
   walk: 3.9,
   backWalk: 3.3,
+  // crouch and air in ticks; height and speed (per tick, forward or back) in pixels.
+  jump: { crouch: 4, air: 36, height: 150, speed: 5.2 },
   // `main` paints her coat and bars; `bright` letters her name and cuts on the dark HUD plates.
   colors: {
     main: '#12c4ac',
@@ -43,6 +45,20 @@ export const SLIVER = {
       near: 110, reach: 418, height: 120,
       damage: 96, hitstun: 30, blockstun: 14, push: 10,
       exposed: 0.33, cost: 50, pull: 110,
+    },
+    air: {
+      name: 'DROP SHEARS',
+      startup: 7, active: 18, recovery: 12,
+      near: 10, reach: 150, height: 60,
+      damage: 88, hitstun: 20, blockstun: 12, push: 30,
+      exposed: 0.4, air: true,
+    },
+    throw: {
+      name: 'RIBBON SNATCH',
+      startup: 7, active: 2, recovery: 28,
+      near: 0, reach: 78, height: 150,
+      damage: 112, hitstun: 34, blockstun: 0, push: 84,
+      exposed: 0, grab: true,
     },
   },
 };

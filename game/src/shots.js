@@ -1,6 +1,6 @@
 // The screenshot scenes behind ?shot=hit|block|title|win. Each sets up a round mid-match and then
 // plays the real rules forward with scripted presses until the moment it wants (a recovery punished
-// into a hem, an iron press stopped on the guard, a last cut that wins the match), so the frame is
+// into a hem, a jump-in stopped on the guard, a last cut that wins the match), so the frame is
 // the game itself and always the same.
 import { stepWorld, restartWorld } from './world.js';
 import { PHASE_FIGHT } from './round/match.js';
@@ -56,15 +56,15 @@ function hit(world) {
   }, (out) => out.contacts.some((e) => e.type === 'hem'), 4);
 }
 
-/** BOLT presses into SLIVER's raised shears. */
+/** BOLT jumps in behind his iron and SLIVER's raised shears stop it. */
 function block(world) {
   midRound(world, {
     round: 2, wins: [1, 0], clock: 41,
-    fighters: [{ x: 540, hp: 0.62, spool: 38, hems: 1 }, { x: 724, hp: 0.71, spool: 64, hems: 0 }],
+    fighters: [{ x: 500, hp: 0.62, spool: 38, hems: 1 }, { x: 800, hp: 0.71, spool: 64, hems: 0 }],
   });
   playUntil(world, (frame) => [
     { ...IDLE, block: true },
-    frame === 6 ? { ...IDLE, attack: 'heavy' } : IDLE,
+    frame === 4 ? { ...IDLE, dir: -1, attack: 'jump' } : frame === 18 ? { ...IDLE, attack: 'light' } : IDLE,
   ], (out) => out.contacts.some((e) => e.type === 'block'), 2);
 }
 

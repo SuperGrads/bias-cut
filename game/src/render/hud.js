@@ -162,8 +162,8 @@ export function drawHud(ctx, world, opts) {
   drawScoreboard(ctx, world, opts.cpu);
   // The keys stay up for the opening round; after that the table is left to the reach lanes.
   if (opts.hints && world.match.round === 1) {
-    label(ctx, 'A D MOVE · S BLOCK · F G H CUT', 24, 230, 22, '#ffffff', { align: 'left', outline: 6 });
-    if (!opts.cpu) label(ctx, '← → MOVE · ↓ BLOCK · 1 2 3 CUT', VIEW.w - 24, 230, 22, '#ffffff', { align: 'right', outline: 6 });
+    label(ctx, 'A D MOVE · W JUMP · S BLOCK · F G H CUT · R THROW', 24, 230, 20, '#ffffff', { align: 'left', outline: 6 });
+    if (!opts.cpu) label(ctx, '← → MOVE · ↑ JUMP · ↓ BLOCK · 1 2 3 CUT · 4 THROW', VIEW.w - 24, 230, 20, '#ffffff', { align: 'right', outline: 6 });
   }
   drawSpeaker(ctx, opts.muted);
 }

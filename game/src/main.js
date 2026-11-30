@@ -46,6 +46,7 @@ function runGame() {
   let accumulator = 0;
   let last = performance.now();
   const wasAttacking = [false, false];
+  const wasAirborne = [false, false];
 
   function announce(message) {
     status.textContent = message;
@@ -102,9 +103,12 @@ function runGame() {
       const now = f.state === 'attack';
       if (now && !wasAttacking[i]) audio.play('swing');
       wasAttacking[i] = now;
+      const up = f.airTick >= 0;
+      if (up && !wasAirborne[i]) audio.play('jump');
+      wasAirborne[i] = up;
     });
     for (const e of out.contacts) {
-      audio.play(e.type === 'block' ? 'block' : e.type === 'armor' ? 'armor' : e.type === 'hem' ? 'hem' : e.type === 'ko' ? 'ko' : 'hit');
+      audio.play(['block', 'armor', 'hem', 'ko', 'throw'].includes(e.type) ? e.type : 'hit');
       if (e.type === 'hem') announce(`${world.fighters[e.defender].kit.name} hemmed: reach down ${e.hems * 12} percent.`);
     }
     const flow = out.flow;

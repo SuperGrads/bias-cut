@@ -58,16 +58,18 @@ function tape(ctx, x, y, length, pal) {
 export function drawSliver(ctx, f, pose, pal) {
   const m = f.kit.moves;
   const lunge = pose.move === 'heavy' ? Math.max(0, pose.ext) * 34 : 0;
-  const back = [-34 + pose.swing * 16 - pose.recoil, 0];
-  const front = [38 - pose.swing * 16 + lunge, 0];
-  const crouch = pose.move === 'heavy' && pose.ext > 0 ? 10 : 0;
+  // In the air the legs tuck up under the tails.
+  const back = pose.air ? [-44, -34] : [-34 + pose.swing * 16 - pose.recoil, 0];
+  const front = pose.air ? [30, -58] : [38 - pose.swing * 16 + lunge, 0];
+  const crouch = pose.move === 'heavy' && pose.ext > 0 ? 10 : pose.crouch;
   const hipY = HIP + crouch;
 
   // Legs and pointed shoes.
   jointed(ctx, -8, hipY, back[0], back[1] - 8, -10, 13, pal.deep);
   jointed(ctx, 8, hipY, front[0], front[1] - 8, 10, 13, pal.deep);
-  poly(ctx, [[back[0] - 10, -12], [back[0] + 22, -4], [back[0] + 22, 2], [back[0] - 12, 2]], INK, 1);
-  poly(ctx, [[front[0] - 10, -12], [front[0] + 26, -4], [front[0] + 26, 2], [front[0] - 12, 2]], INK, 1);
+  const shoe = ([x, y], toe) => poly(ctx, [[x - 10, y - 12], [x + toe, y - 4], [x + toe, y + 2], [x - 12, y + 2]], INK, 1);
+  shoe(back, 22);
+  shoe(front, 26);
 
   ctx.save();
   ctx.translate(0, hipY);
@@ -123,6 +125,30 @@ export function drawSliver(ctx, f, pose, pal) {
     hand = [-6, SHOULDER + 30];
     jointed(ctx, sh[0], sh[1], hand[0], hand[1], -8, 10, pal.main);
     shears(ctx, hand[0], hand[1], 2.2, 100, 0.4, pal);
+  } else if (pose.move === 'air') {
+    // Both blades stabbing down and forward to the cut's tip.
+    hand = [42, -150];
+    jointed(ctx, sh[0], sh[1], hand[0], hand[1], -8, 10, pal.main);
+    const dx = liveReach(f, m.air) - hand[0];
+    const dy = -m.air.height - hand[1];
+    const aim = pose.ext > 0.5 ? Math.atan2(dy, dx) : -0.9;
+    shears(ctx, hand[0], hand[1], aim, Math.hypot(dx, dy), pose.ext > 0.5 ? 0.12 : 0.6, pal);
+  } else if (pose.move === 'throw') {
+    // A loop of measuring ribbon flung round the other tailor.
+    const tip = m.throw.reach;
+    hand = [30 + Math.max(0, pose.ext) * 30, -m.throw.height];
+    jointed(ctx, sh[0], sh[1], hand[0], hand[1], 10, 10, pal.main);
+    if (pose.ext > 0) {
+      tape(ctx, hand[0], hand[1], (tip - hand[0]) * pose.ext, pal);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(hand[0] + (tip - hand[0]) * pose.ext, hand[1], 22, 34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#f3d65a';
+      ctx.stroke();
+    }
   } else if (pose.move === 'light') {
     hand = [34 + Math.max(0, ext) * 74 + Math.min(0, ext) * 40, -168];
     jointed(ctx, sh[0], sh[1], hand[0], hand[1], -6, 10, pal.main);

@@ -80,9 +80,9 @@ export function drawBolt(ctx, f, pose, pal) {
     }
   }
   const armour = pose.move === 'heavy' && pose.phase === 'startup' && !f.armorUsed;
-  const back = [-38 + pose.swing * 12 - pose.recoil, 0];
-  const front = [36 - pose.swing * 12, 0];
-  const squat = pose.move === 'heavy' && pose.phase !== 'startup' ? 8 : pose.move === 'special' ? 16 : 0;
+  const back = pose.air ? [-48, -26] : [-38 + pose.swing * 12 - pose.recoil, 0];
+  const front = pose.air ? [40, -34] : [36 - pose.swing * 12, 0];
+  const squat = pose.move === 'heavy' && pose.phase !== 'startup' ? 8 : pose.move === 'special' ? 16 : pose.crouch;
   const hipY = HIP + squat;
 
   if (armour) {
@@ -95,10 +95,10 @@ export function drawBolt(ctx, f, pose, pal) {
     ctx.restore();
   }
 
-  jointed(ctx, -16, hipY, back[0], -8, -12, 20, pal.deep);
-  jointed(ctx, 16, hipY, front[0], -8, 12, 20, pal.deep);
-  poly(ctx, [[back[0] - 18, -14], [back[0] + 18, -14], [back[0] + 20, 2], [back[0] - 18, 2]], INK, 1);
-  poly(ctx, [[front[0] - 14, -14], [front[0] + 24, -14], [front[0] + 26, 2], [front[0] - 14, 2]], INK, 1);
+  jointed(ctx, -16, hipY, back[0], back[1] - 8, -12, 20, pal.deep);
+  jointed(ctx, 16, hipY, front[0], front[1] - 8, 12, 20, pal.deep);
+  poly(ctx, [[back[0] - 18, back[1] - 14], [back[0] + 18, back[1] - 14], [back[0] + 20, back[1] + 2], [back[0] - 18, back[1] + 2]], INK, 1);
+  poly(ctx, [[front[0] - 14, front[1] - 14], [front[0] + 24, front[1] - 14], [front[0] + 26, front[1] + 2], [front[0] - 14, front[1] + 2]], INK, 1);
 
   ctx.save();
   ctx.translate(0, hipY);
@@ -112,7 +112,8 @@ export function drawBolt(ctx, f, pose, pal) {
   const backHand = jab
     ? [24 + Math.max(0, pose.ext) * 54 + Math.min(0, pose.ext) * 30, -118]
     : pose.win ? [-34, SHOULDER - 66] : pose.stun ? [-56, SHOULDER + 6] : [-30, SHOULDER + 60];
-  if (!jab) jointed(ctx, -26, SHOULDER + 12, backHand[0], backHand[1], 10, 16, pal.dark);
+  // The heave draws both its own arms.
+  if (!jab && pose.move !== 'throw') jointed(ctx, -26, SHOULDER + 12, backHand[0], backHand[1], 10, 16, pal.dark);
 
   // Round waistcoat body.
   oval(ctx, 0, -100 + squat, 52, 58, pal.main);
@@ -160,6 +161,19 @@ export function drawBolt(ctx, f, pose, pal) {
     const hand = [-4, SHOULDER + 2];
     jointed(ctx, sh[0], sh[1], hand[0], hand[1], -10, 17, pal.dark);
     iron(ctx, hand[0] - 10, hand[1] - 10, 2.6, pal, false);
+  } else if (pose.move === 'air') {
+    // The iron held out flat below, dropping on whatever is under it.
+    const reach = liveReach(f, m.air) - 36;
+    const hand = pose.ext > 0.5 ? [reach, -m.air.height - 22] : [30, SHOULDER - 56];
+    jointed(ctx, sh[0], sh[1], hand[0], hand[1], -10, 17, pal.dark);
+    iron(ctx, hand[0], hand[1] + 8, pose.ext > 0.5 ? 0.35 : -0.5, pal, pose.ext > 0.5);
+  } else if (pose.move === 'throw') {
+    // Both arms out to take the other tailor like a bundle of cloth.
+    const reach = 40 + (m.throw.reach - 40) * Math.max(0, pose.ext);
+    jointed(ctx, -10, SHOULDER + 12, reach - 10, -m.throw.height - 26, -10, 16, pal.dark);
+    jointed(ctx, sh[0], sh[1], reach, -m.throw.height + 18, 10, 17, pal.dark);
+    oval(ctx, reach - 8, -m.throw.height - 26, 13, 13, pal.skin, 3);
+    oval(ctx, reach + 2, -m.throw.height + 18, 13, 13, pal.skin, 3);
   } else if (pose.move === 'heavy') {
     let hand;
     let angle;

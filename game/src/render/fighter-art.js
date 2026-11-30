@@ -14,12 +14,15 @@ const ART = { sliver: drawSliver, bolt: drawBolt };
 export function drawFighter(ctx, f, scale = 1, floor = GROUND) {
   const pose = computePose(f);
   const pal = flashPalette(f);
+  const height = f.y ?? 0;
   ctx.save();
   ctx.translate(f.x, floor);
+  // The shadow stays on the table and shrinks as its owner climbs.
   ctx.fillStyle = 'rgba(15,8,25,0.4)';
   ctx.beginPath();
-  ctx.ellipse(0, 2, f.kit.halfWidth + 26, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, (f.kit.halfWidth + 26) * (1 - height / 400), 10 * (1 - height / 400), 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.translate(0, -height * scale);
   ctx.scale(f.facing * scale, scale);
   if (pose.fall > 0) {
     ctx.translate(-pose.fall * 30, 0);
@@ -37,7 +40,7 @@ export function drawCutStrip(ctx, f) {
   const inActive = frame >= move.startup && frame < move.startup + move.active;
   if (!inActive) return;
   const [lo, hi] = cutSpan(f, move);
-  const y = GROUND - move.height;
+  const y = GROUND - (f.y ?? 0) - move.height;
   ctx.save();
   ctx.globalAlpha = f.hitDone ? 0.3 : 0.55;
   const g = ctx.createLinearGradient(lo, 0, hi, 0);

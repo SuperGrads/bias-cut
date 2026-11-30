@@ -56,6 +56,8 @@ export function createAudio() {
     block: () => { tone(1500, 1100, 0.12, 'triangle', 0.22); tone(2300, 1900, 0.08, 'sine', 0.12); },
     armor: () => { noise(0.25, 900, 0.25); tone(120, 90, 0.2, 'sawtooth', 0.12); },
     hem: () => { noise(0.04, 4000, 0.35); noise(0.04, 4000, 0.35, 0.09); tone(300, 80, 0.3, 'square', 0.15); },
+    throw: () => { noise(0.18, 600, 0.3); tone(140, 45, 0.28, 'sine', 0.55, 0.08); },
+    jump: () => tone(260, 520, 0.1, 'triangle', 0.12),
     ko: () => { tone(440, 110, 0.9, 'sawtooth', 0.18); tone(330, 82, 0.9, 'triangle', 0.18, 0.05); },
     round: () => { tone(660, 660, 0.12, 'square', 0.12); tone(990, 990, 0.2, 'square', 0.12, 0.12); },
   };

@@ -12,6 +12,7 @@ export const BOLT = {
   crown: 196,
   walk: 4.6,
   backWalk: 3.6,
+  jump: { crouch: 4, air: 34, height: 142, speed: 5.8 },
   // `main` paints his waistcoat and bars; `bright` letters his name and cuts on the dark HUD plates.
   colors: {
     main: '#ff6a1a',
@@ -43,6 +44,20 @@ export const BOLT = {
       near: 0, reach: 104, height: 60,
       damage: 112, hitstun: 26, blockstun: 14, push: 50,
       exposed: 0, cost: 50, dash: 15,
+    },
+    air: {
+      name: 'FLAT IRON DROP',
+      startup: 7, active: 17, recovery: 14,
+      near: 0, reach: 120, height: 40,
+      damage: 98, hitstun: 21, blockstun: 13, push: 34,
+      exposed: 0.35, air: true,
+    },
+    throw: {
+      name: 'BUNDLE HEAVE',
+      startup: 6, active: 2, recovery: 26,
+      near: 0, reach: 92, height: 110,
+      damage: 128, hitstun: 36, blockstun: 0, push: 92,
+      exposed: 0, grab: true,
     },
   },
 };

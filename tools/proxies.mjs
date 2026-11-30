@@ -42,6 +42,23 @@ export const HABITS = {
     if (me.spool < me.kit.moves.special.cost) return dist > liveReach(me, me.kit.moves.light) ? { dir: toward } : tick % 6 === 0 ? { attack: 'light' } : {};
     return tick % 6 === 0 ? { attack: 'special' } : {};
   }),
+  'spam throw': habit((me, foe, dist, toward, tick) => {
+    const near = dist - foe.kit.halfWidth <= me.kit.moves.throw.reach - 6;
+    if (!near) return { dir: toward };
+    return tick % 6 === 0 ? { attack: 'throw' } : {};
+  }),
+  'spam jump-in': habit((me, foe, dist, toward, tick) => {
+    if (me.state === 'jump') return me.airTick === Math.round(me.kit.jump.air * 0.45) ? { attack: 'light' } : {};
+    if (dist > 260) return { dir: toward };
+    return tick % 8 === 0 ? { attack: 'jump', dir: toward } : { dir: toward };
+  }),
+  'guard, jab and throw': habit((me, foe, dist, toward, tick, random) => {
+    if (me.state === 'blockstun') return me.stun <= 4 ? { attack: 'light' } : { block: true };
+    // A person's eyes: a cut is guarded only once it has been out for a while.
+    if (foe.state === 'attack' && foe.moveFrame >= 12) return { block: true };
+    if (dist - foe.kit.halfWidth <= me.kit.moves.throw.reach - 6) return tick % 10 === 0 ? { attack: random() < 0.5 ? 'throw' : 'light' } : {};
+    return { dir: toward };
+  }),
   'turtle, then jab': habit((me, foe, dist, toward, tick) => {
     if (me.state === 'blockstun') return me.stun <= 4 ? { attack: 'light' } : { block: true };
     return foe.state === 'attack' || tick % 50 < 35 ? { block: true } : { dir: toward };

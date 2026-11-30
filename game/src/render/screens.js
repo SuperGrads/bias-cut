@@ -45,7 +45,7 @@ function slicedTitle(ctx, text, x, y, size) {
 }
 
 function poser(fighter, x, facing, state) {
-  return { ...fighter, x, facing, state, move: null, flash: 0, hems: 0, stateFrame: 40, walkPhase: 0 };
+  return { ...fighter, x, facing, state, move: null, flash: 0, hems: 0, stateFrame: 40, walkPhase: 0, y: 0, airTick: -1, throwGuard: 0 };
 }
 
 export function drawTitle(ctx, world) {
@@ -53,18 +53,19 @@ export function drawTitle(ctx, world) {
   drawBackdrop(ctx, camera);
   drawTable(ctx, camera);
   const [s, b] = world.fighters;
-  slicedTitle(ctx, 'BIAS CUT', 640, 156, 170);
-  drawFighter(ctx, poser(s, 140, 1, 'idle'), 1.2, 604);
-  drawFighter(ctx, poser(b, 1136, -1, 'win'), 1.42, 604);
-  label(ctx, 'SLIVER', 150, 688, 60, s.kit.colors.bright, { outline: 12 });
-  label(ctx, 'BOLT', 1130, 688, 60, b.kit.colors.bright, { outline: 12 });
+  slicedTitle(ctx, 'BIAS CUT', 640, 122, 132);
+  drawFighter(ctx, poser(s, 118, 1, 'idle'), 1.08, 604);
+  drawFighter(ctx, poser(b, 1148, -1, 'win'), 1.34, 604);
+  label(ctx, 'SLIVER', 140, 688, 58, s.kit.colors.bright, { outline: 12 });
+  label(ctx, 'BOLT', 1140, 688, 58, b.kit.colors.bright, { outline: 12 });
+  // The triangle that every exchange turns on.
   ctx.fillStyle = INK;
-  ctx.fillRect(CARD.x, 180, CARD.w, 48);
-  label(ctx, 'READ THEM: HIT A WINDUP OR RECOVERY = HEM', 640, 216, 33, '#ffe066', { outline: 0 });
-  // The match-up on one card: each cut's reach and recovery.
-  drawCutCard(ctx, world.fighters, 236);
+  ctx.fillRect(184, 138, 912, 44);
+  label(ctx, 'GUARD STOPS CUTS · THROW BEATS GUARD · CUT BEATS THROW · JUMP CLEARS LOW', 640, 170, 28, '#ffe066', { outline: 0 });
+  // The match-up on one card: each move's reach, startup and recovery.
+  drawCutCard(ctx, world.fighters, 190);
   drawButtons(ctx, 'title');
-  label(ctx, 'A HEM CUTS THEIR REACH 12% · UP TO 3 A ROUND · BEST OF 3', 640, 714, 21, '#ffffff', { outline: 6 });
+  label(ctx, 'HIT A WINDUP OR RECOVERY = HEM: THEIR REACH −12% · BEST OF 3', 640, 714, 21, '#ffffff', { outline: 6 });
 }
 
 export function drawRoundBanner(ctx, world) {
@@ -91,9 +92,9 @@ export function drawRoundBanner(ctx, world) {
 export function drawPaused(ctx, world) {
   ctx.fillStyle = 'rgba(11,10,18,0.82)';
   ctx.fillRect(0, 0, VIEW.w, VIEW.h);
-  label(ctx, 'PAUSED', 640, 130, 110, '#ffffff');
-  label(ctx, 'MOVE LIST · REACH AS IT STANDS THIS ROUND', 640, 202, 36, '#ffe066');
-  drawCutCard(ctx, world.fighters, 226);
+  label(ctx, 'PAUSED', 640, 98, 90, '#ffffff');
+  label(ctx, 'MOVE LIST · REACH AS IT STANDS THIS ROUND', 640, 150, 32, '#ffe066');
+  drawCutCard(ctx, world.fighters, 168);
   drawButtons(ctx, 'paused');
 }
 
@@ -107,9 +108,10 @@ export function drawMatchEnd(ctx, world, opts) {
   drawTable(ctx, camera);
   // The fallen tailor lies on their own side; the winner stands large on the other.
   const winX = w === 0 ? 300 : 980;
-  const loseX = w === 0 ? 830 : 510;
+  const loseX = w === 0 ? 790 : 510;
   drawFighter(ctx, poser(loser, loseX, w === 0 ? -1 : 1, 'ko'), 1.3, 610);
-  drawFighter(ctx, poser(winner, winX, w === 0 ? 1 : -1, 'win'), w === 0 ? 1.25 : 1.6, 612);
+  // SLIVER is tall: drawn smaller, her face stays clear of the winner's band.
+  drawFighter(ctx, poser(winner, winX, w === 0 ? 1 : -1, 'win'), w === 0 ? 0.96 : 1.6, 612);
   drawScoreboard(ctx, world, opts.cpu);
   ctx.fillStyle = 'rgba(11,10,18,0.86)';
   ctx.fillRect(0, 152, VIEW.w, 148);

@@ -16,7 +16,15 @@ const PLATE = { w: 340, h: 84, y: 126, inset: 24 };
 function readPlate(f, other, contact) {
   const move = currentMove(f);
   const heavy = f.kit.moves.heavy;
-  if (f.state === 'attack' && move !== null) return { head: move.name, foot: `RECOVERY ${move.recovery}`, strip: move };
+  if (f.state === 'attack' && move !== null) {
+    const foot = move.grab ? `BEATS A GUARD · RECOVERY ${move.recovery}` : move.air ? `AIR CUT · LANDING ${move.recovery}` : `RECOVERY ${move.recovery}`;
+    return { head: move.name, foot, strip: move };
+  }
+  if (f.state === 'prejump' || f.state === 'jump') return { head: 'JUMPING', foot: 'CLEARS THROWS AND LOW CUTS' };
+  const struck = f.state === 'hitstun' && contact !== null && contact.defender === f.slot ? contact : null;
+  if (struck !== null && struck.type === 'throw') {
+    return { head: 'THROWN', foot: struck.guarded ? 'A GUARD CANNOT STOP IT' : 'CAUGHT BY THE THROW', hot: true, red: true };
+  }
   if (f.state === 'blockstun') {
     const first = ticksFreeFirst(other, f);
     return { head: 'BLOCKED IT', foot: first > 0 ? `FREE ${first} TICKS FIRST` : 'GUARD HELD', hot: true };

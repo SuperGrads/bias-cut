@@ -5,7 +5,7 @@ import { currentMove, currentPhase } from '../fighters/fighter.js';
 import { PHASE_ACTIVE, PHASE_RECOVERY, PHASE_STARTUP } from '../moves/frames.js';
 
 export function computePose(f) {
-  const pose = { ext: 0, lean: 0, recoil: 0, swing: Math.sin(f.walkPhase * 0.09), fall: 0, move: null, phase: null, t: 0, block: false, win: false, stun: false };
+  const pose = { ext: 0, lean: 0, recoil: 0, swing: Math.sin(f.walkPhase * 0.09), fall: 0, move: null, phase: null, t: 0, block: false, win: false, stun: false, air: f.airTick >= 0, crouch: 0 };
   if (f.state === 'idle' || f.state === 'block') pose.swing = 0;
   const move = currentMove(f);
   if (f.state === 'attack' && move !== null) {
@@ -26,6 +26,11 @@ export function computePose(f) {
       pose.ext = pose.t < hold ? 1 : 1 - (pose.t - hold) / (1 - hold);
       pose.lean = 0.16 * pose.ext;
     }
+  } else if (f.state === 'prejump') {
+    pose.crouch = 22;
+    pose.lean = 0.08;
+  } else if (f.state === 'jump') {
+    pose.lean = 0.1;
   } else if (f.state === 'block' || f.state === 'blockstun') {
     pose.block = true;
     pose.lean = -0.05;
@@ -34,6 +39,9 @@ export function computePose(f) {
     pose.stun = true;
     pose.lean = -0.22;
     pose.recoil = 10;
+    // Thrown, or struck out of the air: the whole body tips back.
+    if (f.throwGuard > 0) pose.fall = 0.42;
+    else if (pose.air) pose.fall = 0.28;
   } else if (f.state === 'ko') {
     pose.fall = Math.min(1, f.stateFrame / 26);
     pose.stun = true;

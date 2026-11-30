@@ -10,6 +10,9 @@ import { createMatch, fightersLive, resetMatch, stepMatch } from './round/match.
 
 const IDLE_INTENT = { dir: 0, block: false, attack: null };
 
+/** Height difference, in pixels, at which one tailor passes over the other. */
+const JUMP_OVER = 90;
+
 export function createWorld() {
   // Seat 0 plays SLIVER, seat 1 plays BOLT.
   const fighters = [SLIVER, BOLT].map((kit, slot) => createFighter(kit, slot));
@@ -25,8 +28,9 @@ export function restartWorld(world) {
   world.lastContact = null;
 }
 
-/** Keep bodies from passing through each other. */
+/** Keep bodies from passing through each other, unless one is high enough to jump over. */
 function separate(a, b) {
+  if (Math.abs(a.y - b.y) > JUMP_OVER) return;
   const gap = a.kit.halfWidth + b.kit.halfWidth;
   const d = b.x - a.x;
   if (Math.abs(d) >= gap) return;

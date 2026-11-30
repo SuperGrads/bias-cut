@@ -40,7 +40,10 @@ export const BLOCK = { chip: 0.24 };
 export const ARMOR_TAKEN = 0.5;
 
 /** Frames the whole fight freezes on contact. */
-export const HITSTOP = { block: 6, hit: 8, armor: 9, hem: 14, ko: 34 };
+export const HITSTOP = { block: 6, hit: 8, armor: 9, throw: 12, hem: 14, ko: 34 };
+
+/** Ticks after a throw's stagger in which the same tailor cannot be grabbed again. */
+export const THROW_GUARD = 24;
 
 /** Pushback eases out over a few frames at this rate. */
 export const PUSH_EASE = 0.3;

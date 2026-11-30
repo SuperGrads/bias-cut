@@ -1,18 +1,20 @@
 // Keyboard for both seats on one board, plus mouse clicks for the menus. Keys held give walking and
-// blocking; attack keys are edge-triggered presses queued until the next simulation step reads them.
+// blocking; cut, throw and jump keys are edge-triggered presses queued until a simulation step
+// reads them.
 
 export const BINDINGS = [
-  { left: ['KeyA'], right: ['KeyD'], block: ['KeyS'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'] },
+  { left: ['KeyA'], right: ['KeyD'], block: ['KeyS'], jump: ['KeyW'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'], throw: ['KeyR'] },
   {
-    left: ['ArrowLeft'], right: ['ArrowRight'], block: ['ArrowDown'],
+    left: ['ArrowLeft'], right: ['ArrowRight'], block: ['ArrowDown'], jump: ['ArrowUp'],
     // Both rows of 1 2 3 work, so the on-screen hint holds on a laptop with no numpad.
     light: ['Numpad1', 'Digit1', 'Comma', 'KeyK'],
     heavy: ['Numpad2', 'Digit2', 'Period', 'KeyL'],
     special: ['Numpad3', 'Digit3', 'Slash', 'Semicolon'],
+    throw: ['Numpad4', 'Digit4', 'KeyJ'],
   },
 ];
 
-const ACTIONS = ['light', 'heavy', 'special'];
+const ACTIONS = ['light', 'heavy', 'special', 'throw', 'jump'];
 
 export function createInput(target) {
   const held = new Set();
